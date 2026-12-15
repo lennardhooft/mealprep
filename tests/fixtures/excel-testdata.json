@@ -1,0 +1,462 @@
+{
+ "meals": {
+  "Buffalo kip": {
+   "type": "Wrap",
+   "protein": "Kip",
+   "kind": "Hoofdmaaltijd",
+   "portions": 8.0,
+   "shelf": "3",
+   "kcal": "800.1625",
+   "eiwit": "71.2625",
+   "vet": "32.365",
+   "kh": "54.46625"
+  },
+  "Kip saté": {
+   "type": "Wrap",
+   "protein": "Kip",
+   "kind": "Hoofdmaaltijd",
+   "portions": 8.0,
+   "shelf": "3",
+   "kcal": "799.65",
+   "eiwit": "64.3325",
+   "vet": "31.9225",
+   "kh": "60.525"
+  },
+  "Gehaktwrap (klassieker)": {
+   "type": "Wrap",
+   "protein": "Rund",
+   "kind": "Hoofdmaaltijd",
+   "portions": 7.0,
+   "shelf": "3",
+   "kcal": "800",
+   "eiwit": "58.8885714285714",
+   "vet": "34.8207142857143",
+   "kh": "59.265"
+  },
+  "Kip pesto pasta": {
+   "type": "Pasta",
+   "protein": "Kip",
+   "kind": "Hoofdmaaltijd",
+   "portions": 4.0,
+   "shelf": "2",
+   "kcal": "786.3",
+   "eiwit": "62.96",
+   "vet": "20.47",
+   "kh": "83.26"
+  }
+ },
+ "lines": [
+  {
+   "meal": "Buffalo kip",
+   "ing": "Wrap (groot, 100 g)",
+   "g": 100.0,
+   "basis": "Per portie",
+   "maat": "1 stuk"
+  },
+  {
+   "meal": "Buffalo kip",
+   "ing": "Kipfilet",
+   "g": 1520.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Buffalo kip",
+   "ing": "Light roomkaas",
+   "g": 400.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Buffalo kip",
+   "ing": "Hot sauce",
+   "g": 160.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Buffalo kip",
+   "ing": "Light mozzarella",
+   "g": 200.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Buffalo kip",
+   "ing": "Cheddar",
+   "g": 306.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Wrap (groot, 100 g)",
+   "g": 100.0,
+   "basis": "Per portie",
+   "maat": "1 stuk"
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Kipfilet",
+   "g": 1520.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Pindakaas",
+   "g": 280.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Sojasaus",
+   "g": 80.0,
+   "basis": "Batch",
+   "maat": "±5 el"
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Wortel",
+   "g": 240.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Witte kool",
+   "g": 320.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Limoensap",
+   "g": 30.0,
+   "basis": "Batch",
+   "maat": "1 limoen"
+  },
+  {
+   "meal": "Kip saté",
+   "ing": "Pinda's, ongezouten",
+   "g": 45.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Wrap (groot, 100 g)",
+   "g": 100.0,
+   "basis": "Per portie",
+   "maat": "1 stuk"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Américain-gehakt, mager (5% vet)",
+   "g": 1425.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Tomate frito",
+   "g": 350.0,
+   "basis": "Batch",
+   "maat": "1 brik"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Grana Padano",
+   "g": 114.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Avocado (vruchtvlees)",
+   "g": 300.0,
+   "basis": "Batch",
+   "maat": "2 stuks"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Ajuin",
+   "g": 200.0,
+   "basis": "Batch",
+   "maat": "1 grote"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Olijfolie",
+   "g": 27.0,
+   "basis": "Batch",
+   "maat": "2 el"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Melk, halfvol",
+   "g": 50.0,
+   "basis": "Batch",
+   "maat": "scheutje"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Citroensap",
+   "g": 15.0,
+   "basis": "Batch",
+   "maat": "scheutje"
+  },
+  {
+   "meal": "Gehaktwrap (klassieker)",
+   "ing": "Tacokruiden",
+   "g": 14.0,
+   "basis": "Batch",
+   "maat": "2 el"
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Pasta, droog",
+   "g": 440.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Kipfilet",
+   "g": 680.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Pesto",
+   "g": 80.0,
+   "basis": "Batch",
+   "maat": "±5 el"
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Grana Padano",
+   "g": 80.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Kerstomaten",
+   "g": 600.0,
+   "basis": "Batch",
+   "maat": null
+  },
+  {
+   "meal": "Kip pesto pasta",
+   "ing": "Spinazie",
+   "g": 160.0,
+   "basis": "Batch",
+   "maat": null
+  }
+ ],
+ "ingredients": {
+  "Wrap (groot, 100 g)": {
+   "afdeling": "Wraps",
+   "kcal": 316.0,
+   "eiwit": 8.8,
+   "vet": 7.9,
+   "kh": 51.0,
+   "perStuk": 100.0
+  },
+  "Kipfilet": {
+   "afdeling": "Vlees",
+   "kcal": 110.0,
+   "eiwit": 23.0,
+   "vet": 1.9,
+   "kh": 0.0,
+   "perStuk": null
+  },
+  "Américain-gehakt, mager (5% vet)": {
+   "afdeling": "Vlees",
+   "kcal": 130.0,
+   "eiwit": 21.0,
+   "vet": 5.0,
+   "kh": 0.0,
+   "perStuk": null
+  },
+  "Light roomkaas": {
+   "afdeling": "Zuivel",
+   "kcal": 150.0,
+   "eiwit": 8.0,
+   "vet": 11.0,
+   "kh": 5.0,
+   "perStuk": null
+  },
+  "Light mozzarella": {
+   "afdeling": "Zuivel",
+   "kcal": 165.0,
+   "eiwit": 20.0,
+   "vet": 9.0,
+   "kh": 1.5,
+   "perStuk": null
+  },
+  "Cheddar": {
+   "afdeling": "Zuivel",
+   "kcal": 405.0,
+   "eiwit": 25.0,
+   "vet": 34.0,
+   "kh": 0.5,
+   "perStuk": null
+  },
+  "Grana Padano": {
+   "afdeling": "Zuivel",
+   "kcal": 398.0,
+   "eiwit": 33.0,
+   "vet": 29.0,
+   "kh": 0.0,
+   "perStuk": null
+  },
+  "Melk, halfvol": {
+   "afdeling": "Zuivel",
+   "kcal": 47.0,
+   "eiwit": 3.4,
+   "vet": 1.6,
+   "kh": 4.8,
+   "perStuk": null
+  },
+  "Ajuin": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 40.0,
+   "eiwit": 1.0,
+   "vet": 0.1,
+   "kh": 8.0,
+   "perStuk": 120.0
+  },
+  "Spinazie": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 23.0,
+   "eiwit": 2.9,
+   "vet": 0.4,
+   "kh": 1.4,
+   "perStuk": null
+  },
+  "Wortel": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 38.0,
+   "eiwit": 1.0,
+   "vet": 0.2,
+   "kh": 7.0,
+   "perStuk": 100.0
+  },
+  "Witte kool": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 25.0,
+   "eiwit": 1.3,
+   "vet": 0.1,
+   "kh": 4.0,
+   "perStuk": null
+  },
+  "Avocado (vruchtvlees)": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 160.0,
+   "eiwit": 2.0,
+   "vet": 14.7,
+   "kh": 2.0,
+   "perStuk": 150.0
+  },
+  "Limoensap": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 0.0,
+   "eiwit": 0.0,
+   "vet": 0.0,
+   "kh": 0.0,
+   "perStuk": 30.0
+  },
+  "Citroensap": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 25.0,
+   "eiwit": 0.4,
+   "vet": 0.2,
+   "kh": 3.0,
+   "perStuk": 45.0
+  },
+  "Kerstomaten": {
+   "afdeling": "Groenten en fruit",
+   "kcal": 20.0,
+   "eiwit": 0.9,
+   "vet": 0.2,
+   "kh": 3.0,
+   "perStuk": null
+  },
+  "Pasta, droog": {
+   "afdeling": "Pasta en rijst",
+   "kcal": 355.0,
+   "eiwit": 12.5,
+   "vet": 1.8,
+   "kh": 70.0,
+   "perStuk": null
+  },
+  "Tomate frito": {
+   "afdeling": "Blik en bokaal",
+   "kcal": 73.1,
+   "eiwit": 1.14,
+   "vet": 3.43,
+   "kh": 9.43,
+   "perStuk": 350.0
+  },
+  "Hot sauce": {
+   "afdeling": "Sauzen en olie",
+   "kcal": 20.0,
+   "eiwit": 1.0,
+   "vet": 0.5,
+   "kh": 2.0,
+   "perStuk": null
+  },
+  "Pesto": {
+   "afdeling": "Sauzen en olie",
+   "kcal": 450.0,
+   "eiwit": 5.0,
+   "vet": 45.0,
+   "kh": 6.0,
+   "perStuk": null
+  },
+  "Pindakaas": {
+   "afdeling": "Sauzen en olie",
+   "kcal": 610.0,
+   "eiwit": 25.0,
+   "vet": 50.0,
+   "kh": 13.0,
+   "perStuk": null
+  },
+  "Sojasaus": {
+   "afdeling": "Sauzen en olie",
+   "kcal": 60.0,
+   "eiwit": 8.0,
+   "vet": 0.0,
+   "kh": 6.0,
+   "perStuk": null
+  },
+  "Olijfolie": {
+   "afdeling": "Sauzen en olie",
+   "kcal": 884.0,
+   "eiwit": 0.0,
+   "vet": 100.0,
+   "kh": 0.0,
+   "perStuk": null
+  },
+  "Pinda's, ongezouten": {
+   "afdeling": "Noten en zaden",
+   "kcal": 600.0,
+   "eiwit": 26.0,
+   "vet": 50.0,
+   "kh": 12.0,
+   "perStuk": null
+  },
+  "Tacokruiden": {
+   "afdeling": "Kruiden",
+   "kcal": 0.0,
+   "eiwit": 0.0,
+   "vet": 0.0,
+   "kh": 0.0,
+   "perStuk": null
+  }
+ }
+}

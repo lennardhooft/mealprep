@@ -1,0 +1,111 @@
+/* Alle kleuren, letters, afstanden en bewegingen op één plek.
+   Pas het palet hier aan, de rest van de app volgt. */
+
+:root {
+  /* Licht */
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --text: #131a2e;
+  --muted: #56607a;
+  --line: #dde3ee;
+  --primary: #2f5bea; /* kobalt: acties en de actieve tab */
+  --on-primary: #ffffff;
+  --primary-soft: #e6ecfd; /* vlak achter de actieve tab, geselecteerde chips */
+  --accent: #ff6b4a; /* tomaat: spaarzaam, voor wat aandacht vraagt */
+  --on-accent: #131a2e; /* donkere tekst op tomaat, nooit wit */
+  --accent-soft: #ffe7e1;
+  --ok: #1f7a4d; /* doel gehaald: altijd samen met tekst of een icoon */
+  --ok-soft: #e3f3ea;
+  --danger: #c2341b;
+  --danger-soft: #fde8e3;
+  --focus: #2f5bea;
+  --scrim: rgb(19 26 46 / 0.45);
+  --shadow: 0 1px 2px rgb(19 26 46 / 0.06), 0 4px 16px rgb(19 26 46 / 0.06);
+
+  /* Letters */
+  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.8125rem; /* 13 */
+  --fs-sm: 0.875rem; /* 14 */
+  --fs-md: 1rem; /* 16: ook de minimale grootte van invoervelden */
+  --fs-lg: 1.125rem; /* 18 */
+  --fs-xl: 1.375rem; /* 22 */
+  --fs-2xl: 1.75rem; /* 28 */
+  --fs-num: 2.25rem; /* grote cijfers voor kcal en eiwit */
+
+  /* Afstanden */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --tap: 44px; /* minimale raakvlakgrootte */
+
+  /* Beweging: kort en functioneel */
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Indeling */
+  --topbar-h: 56px;
+  --tabbar-h: 64px;
+  --sidebar-w: 232px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: light;
+}
+
+/* Donker: volgt het toestel, tenzij je in Instellingen licht kiest. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0e1220;
+    --surface: #181e30;
+    --text: #eef1f8;
+    --muted: #a3adc5;
+    --line: #2a3350;
+    --primary: #7c9bff;
+    --on-primary: #0e1220;
+    --primary-soft: #222c4d;
+    --accent: #ff8467;
+    --on-accent: #131a2e;
+    --accent-soft: #3a2420;
+    --ok: #6fd3a0;
+    --ok-soft: #173326;
+    --danger: #ff8b78;
+    --danger-soft: #3a2420;
+    --focus: #7c9bff;
+    --scrim: rgb(0 0 0 / 0.6);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e1220;
+  --surface: #181e30;
+  --text: #eef1f8;
+  --muted: #a3adc5;
+  --line: #2a3350;
+  --primary: #7c9bff;
+  --on-primary: #0e1220;
+  --primary-soft: #222c4d;
+  --accent: #ff8467;
+  --on-accent: #131a2e;
+  --accent-soft: #3a2420;
+  --ok: #6fd3a0;
+  --ok-soft: #173326;
+  --danger: #ff8b78;
+  --danger-soft: #3a2420;
+  --focus: #7c9bff;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
