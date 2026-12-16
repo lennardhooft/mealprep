@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArchiveRestore, ChefHat, Clock, Heart, Pencil, Snowflake } from 'lucide-react';
+import { ArchiveRestore, CalendarPlus, ChefHat, Clock, Heart, Pencil, ShoppingBasket, Snowflake } from 'lucide-react';
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { useStore } from '../../app/Store';
@@ -11,10 +11,12 @@ import { checkGoal, cookFor, fillingPerPortion, redistributeBatch } from '../../
 import { date, kcal, KIND_LABEL, num, weight } from '../../lib/format';
 import * as db from '../../lib/db';
 import { FreezeSheet } from './FreezeSheet';
+import { PlanSheet } from '../week/PlanSheet';
+import { AddToListSheet } from '../boodschappen/BoodschappenScreen';
 
 export function MealCard() {
   const { id = '' } = useParams();
-  const { mealById, ing, ingredientById, refresh, patch } = useStore();
+  const { mealById, ing, ingredientById, refresh, patch, today } = useStore();
   const { goalFor } = useBasics();
   const toast = useToast();
   const navigate = useNavigate();
@@ -24,6 +26,8 @@ export function MealCard() {
   const [split, setSplit] = useState(batch);
   const [filling, setFilling] = useState<number | null>(null);
   const [freezeOpen, setFreezeOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
 
   if (!view) {
     return (
@@ -125,6 +129,14 @@ export function MealCard() {
           <button type="button" className="btn" onClick={toggleFavorite} aria-pressed={meal.favorite}>
             <Heart size={18} aria-hidden="true" style={meal.favorite ? { color: 'var(--accent)', fill: 'currentColor' } : undefined} />
             {meal.favorite ? 'Favoriet' : 'Favoriet maken'}
+          </button>
+          <button type="button" className="btn" onClick={() => setPlanOpen(true)} disabled={meal.archived}>
+            <CalendarPlus size={18} aria-hidden="true" />
+            Zet in week
+          </button>
+          <button type="button" className="btn" onClick={() => setListOpen(true)} disabled={recipe.length === 0}>
+            <ShoppingBasket size={18} aria-hidden="true" />
+            Op boodschappenlijst
           </button>
         </div>
       </div>
@@ -245,6 +257,8 @@ export function MealCard() {
         defaultCount={portions}
         onDone={() => navigate(`/meals/${meal.id}`, { replace: true })}
       />
+      <PlanSheet open={planOpen} onClose={() => setPlanOpen(false)} day={today} mealId={meal.id} />
+      <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} mealId={meal.id} portions={portions} />
     </Screen>
   );
 }

@@ -7,7 +7,11 @@ import { ErrorState, Loading } from '../components/ui';
 import { Login } from '../features/auth/Login';
 import { Onboarding } from '../features/start/Onboarding';
 import { Instellingen } from '../features/instellingen/Instellingen';
-import { BoodschappenScreen, VandaagScreen, VriezerScreen, WeekScreen } from '../features/screens';
+import { VandaagScreen } from '../features/vandaag/VandaagScreen';
+import { WeekScreen } from '../features/week/WeekScreen';
+import { BoodschappenScreen, useShoppingBadge } from '../features/boodschappen/BoodschappenScreen';
+import { VriezerScreen } from '../features/vriezer/VriezerScreen';
+import { useStore } from './Store';
 import { MealsScreen } from '../features/meals/MealsScreen';
 import { MealCard } from '../features/meals/MealCard';
 import { MealEditor } from '../features/meals/MealEditor';
@@ -99,7 +103,15 @@ function Shell() {
   return (
     <div className={`shell${cooking ? ' is-cooking' : ''}`}>
       <Outlet />
-      {!cooking && <TabBar badges={{}} />}
+      {!cooking && <Tabs />}
     </div>
   );
+}
+
+/** Bolletjes op de tabs: wat eerst op moet uit de vriezer, en wat nog gekocht moet worden. */
+function Tabs() {
+  const { meals } = useStore();
+  const shop = useShoppingBadge();
+  const urgent = meals.filter((m) => m.inFreezer > 0 && (m.freezerStatus === 'eerst_opeten' || m.freezerStatus === 'over_datum')).length;
+  return <TabBar badges={{ '/vriezer': urgent, '/boodschappen': shop }} />;
 }

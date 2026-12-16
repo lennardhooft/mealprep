@@ -29,6 +29,7 @@
   --fs-md: 1rem; /* 16: ook de minimale grootte van invoervelden */
   --fs-lg: 1.125rem; /* 18 */
   --fs-xl: 1.375rem; /* 22 */
+  --fs-xxl: 1.875rem; /* 30 */
   --fs-2xl: 1.75rem; /* 28 */
   --fs-num: 2.25rem; /* grote cijfers voor kcal en eiwit */
 

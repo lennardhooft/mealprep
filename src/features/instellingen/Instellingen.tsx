@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Carrot, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { Notice } from '../../components/ui';
@@ -50,6 +51,17 @@ export function Instellingen() {
 
   return (
     <Screen title="Instellingen" back={{ label: 'Terug', to: '/vandaag' }}>
+      <nav className="card" aria-label="Beheer" style={{ padding: 0 }}>
+        <Link to="/ingredienten" state={{ backLabel: 'Instellingen' }} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Carrot size={20} aria-hidden="true" />
+          <span className="list-row__main">
+            <span className="list-row__title">Ingrediënten</span>
+            <span className="small muted">Voedingswaarden en afdelingen beheren</span>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
+      </nav>
+
       <section className="stack" aria-labelledby="doelen">
         <h2 id="doelen" className="section-title">
           Doelen

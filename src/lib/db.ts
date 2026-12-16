@@ -1,10 +1,17 @@
 // Alle Supabase-aanroepen op één plek. Elke functie gooit een AppError met een uitleg in gewone taal.
 import { supabase } from './supabase';
 import { friendlyError } from './errors';
+import { addDays, todayISO } from './calc';
 import type { MealKind, OptionList, OptionRow, PortionGoalRow, SettingsRow, Theme } from './database.types';
 import type {
   EatenLogRow,
   FreezerBatchRow,
+  Moment,
+  PlanEntryRow,
+  PlanExtraRow,
+  ShoppingItemRow,
+  ShoppingListMealRow,
+  ShoppingListRow,
   IngredientRow,
   MealIngredientRow,
   MealRow,
@@ -115,11 +122,24 @@ export interface Dataset {
   lines: MealIngredientRow[];
   steps: MealStepRow[];
   batches: FreezerBatchRow[];
-  eaten: Pick<EatenLogRow, 'id' | 'meal_id' | 'eaten_on' | 'portions' | 'kcal' | 'protein' | 'freezer_batch_id' | 'plan_entry_id'>[];
+  eaten: EatenLite[];
+  plan: PlanEntryRow[];
+  extras: PlanExtraRow[];
+  lists: ShoppingListRow[];
+  listMeals: ShoppingListMealRow[];
+  items: ShoppingItemRow[];
 }
 
+export type EatenLite = Pick<EatenLogRow, 'id' | 'meal_id' | 'eaten_on' | 'portions' | 'kcal' | 'protein' | 'freezer_batch_id' | 'plan_entry_id'>;
+const EATEN_COLS = 'id, meal_id, eaten_on, portions, kcal, protein, freezer_batch_id, plan_entry_id';
+const PLAN_COLS = 'id, user_id, day, moment, meal_id, portions, from_freezer, eaten, position';
+const EXTRA_COLS = 'id, user_id, day, name, kcal, protein';
+const LIST_COLS = 'id, user_id, name, source, period_start, period_end, status, plan_hash';
+const ITEM_COLS = 'id, user_id, list_id, ingredient_id, name, amount_g, department, in_house, checked, manual, position';
+
 export async function loadDataset(): Promise<Dataset> {
-  const [ingredients, meals, lines, steps, batches, eaten] = await Promise.all([
+  const since = addDays(todayISO(), -120);
+  const [ingredients, meals, lines, steps, batches, eaten, plan, extras, lists, listMeals, items] = await Promise.all([
     run(supabase.from('ingredients').select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note').order('name'), 'Ingrediënten laden'),
     run(
       supabase
@@ -132,9 +152,14 @@ export async function loadDataset(): Promise<Dataset> {
     run(supabase.from('meal_steps').select('id, user_id, meal_id, position, text, timer_minutes').order('position'), 'Stappen laden'),
     run(supabase.from('freezer_batches').select('id, user_id, meal_id, frozen_on, count, eaten, discarded, note').order('frozen_on'), 'Vriezer laden'),
     run(
-      supabase.from('eaten_log').select('id, meal_id, eaten_on, portions, kcal, protein, freezer_batch_id, plan_entry_id').order('eaten_on', { ascending: false }).limit(2000),
+      supabase.from('eaten_log').select(EATEN_COLS).order('eaten_on', { ascending: false }).limit(3000),
       'Geschiedenis laden',
     ),
+    run(supabase.from('plan_entries').select(PLAN_COLS).gte('day', since).order('day').order('position'), 'Planning laden'),
+    run(supabase.from('plan_extras').select(EXTRA_COLS).gte('day', since).order('day'), 'Extra\'s laden'),
+    run(supabase.from('shopping_lists').select(LIST_COLS).order('created_at', { ascending: false }).limit(20), 'Boodschappenlijsten laden'),
+    run(supabase.from('shopping_list_meals').select('id, user_id, list_id, meal_id, portions'), 'Boodschappenlijsten laden'),
+    run(supabase.from('shopping_items').select(ITEM_COLS).order('position'), 'Boodschappen laden'),
   ]);
   return {
     ingredients: ingredients ?? [],
@@ -143,6 +168,11 @@ export async function loadDataset(): Promise<Dataset> {
     steps: steps ?? [],
     batches: batches ?? [],
     eaten: eaten ?? [],
+    plan: plan ?? [],
+    extras: extras ?? [],
+    lists: lists ?? [],
+    listMeals: listMeals ?? [],
+    items: items ?? [],
   };
 }
 
@@ -241,4 +271,136 @@ export async function addFreezerBatch(mealId: string, frozenOn: string, count: n
     supabase.from('freezer_batches').insert({ meal_id: mealId, frozen_on: frozenOn, count, note }).select('id, user_id, meal_id, frozen_on, count, eaten, discarded, note').single(),
     'Invriezen',
   );
+}
+
+
+export async function updateFreezerBatch(id: string, p: Partial<Pick<FreezerBatchRow, 'count' | 'frozen_on' | 'note' | 'discarded'>>) {
+  await run(supabase.from('freezer_batches').update(p).eq('id', id), 'Vriezer bewaren');
+}
+
+export async function deleteFreezerBatch(id: string) {
+  await run(supabase.from('freezer_batches').delete().eq('id', id), 'Batch verwijderen');
+}
+
+// ---------------------------------------------------------------- Opgegeten (één databasefunctie, dubbel tikken telt één keer)
+
+export interface EatInput {
+  opId: string;
+  mealId: string;
+  on: string;
+  portions: number;
+  kcal: number;
+  protein: number;
+  fromFreezer: boolean;
+  planEntryId?: string | null;
+}
+
+export async function markEaten(i: EatInput): Promise<EatenLite> {
+  const r = await one(
+    supabase.rpc('mark_eaten', {
+      p_op_id: i.opId,
+      p_meal_id: i.mealId,
+      p_on: i.on,
+      p_portions: i.portions,
+      p_kcal: i.kcal,
+      p_protein: i.protein,
+      p_from_freezer: i.fromFreezer,
+      p_plan_entry_id: i.planEntryId ?? null,
+    }),
+    'Opgegeten',
+  );
+  return r as unknown as EatenLite;
+}
+
+export async function undoEaten(logId: string) {
+  await run(supabase.rpc('undo_eaten', { p_log_id: logId }), 'Ongedaan maken');
+}
+
+// ---------------------------------------------------------------- Planning
+
+export interface PlanInput {
+  day: string;
+  moment: Moment;
+  meal_id: string;
+  portions: number;
+  from_freezer: boolean;
+}
+
+export async function addPlanEntries(rows: PlanInput[]): Promise<PlanEntryRow[]> {
+  if (!rows.length) return [];
+  return (await run(supabase.from('plan_entries').insert(rows).select(PLAN_COLS), 'Plannen')) ?? [];
+}
+
+export async function updatePlanEntry(id: string, p: Partial<Pick<PlanEntryRow, 'portions' | 'from_freezer' | 'moment' | 'day'>>) {
+  await run(supabase.from('plan_entries').update(p).eq('id', id), 'Planning bewaren');
+}
+
+export async function deletePlanEntry(id: string) {
+  await run(supabase.from('plan_entries').delete().eq('id', id), 'Uit planning halen');
+}
+
+export async function addExtra(day: string, name: string, kcal: number, protein: number): Promise<PlanExtraRow> {
+  return one(supabase.from('plan_extras').insert({ day, name: name.trim(), kcal, protein }).select(EXTRA_COLS).single(), 'Extra toevoegen');
+}
+
+export async function deleteExtra(id: string) {
+  await run(supabase.from('plan_extras').delete().eq('id', id), 'Extra verwijderen');
+}
+
+// ---------------------------------------------------------------- Boodschappen
+
+export interface ItemInput {
+  ingredient_id: string | null;
+  name: string;
+  amount_g: number | null;
+  department: string | null;
+  manual?: boolean;
+  checked?: boolean;
+  in_house?: boolean;
+  position: number;
+}
+
+export async function createShoppingList(
+  list: Pick<ShoppingListRow, 'name' | 'source' | 'period_start' | 'period_end' | 'plan_hash'>,
+  meals: { meal_id: string; portions: number }[],
+  items: ItemInput[],
+): Promise<string> {
+  const l = (await one(supabase.from('shopping_lists').insert(list).select('id').single(), 'Lijst maken')) as { id: string };
+  if (meals.length) await run(supabase.from('shopping_list_meals').insert(meals.map((m) => ({ ...m, list_id: l.id }))), 'Lijst maken');
+  if (items.length) await run(supabase.from('shopping_items').insert(items.map((i) => ({ ...i, list_id: l.id }))), 'Lijst maken');
+  return l.id;
+}
+
+/** Lijst bijwerken: de berekende regels vervangen, vinkjes en losse dingen blijven. */
+export async function replaceComputedItems(listId: string, items: ItemInput[], planHash: string | null, meals?: { meal_id: string; portions: number }[]) {
+  await run(supabase.from('shopping_items').delete().eq('list_id', listId).eq('manual', false), 'Lijst bijwerken');
+  if (items.length) await run(supabase.from('shopping_items').insert(items.map((i) => ({ ...i, list_id: listId }))), 'Lijst bijwerken');
+  if (meals) {
+    await run(supabase.from('shopping_list_meals').delete().eq('list_id', listId), 'Lijst bijwerken');
+    if (meals.length) await run(supabase.from('shopping_list_meals').insert(meals.map((m) => ({ ...m, list_id: listId }))), 'Lijst bijwerken');
+  }
+  await run(supabase.from('shopping_lists').update({ plan_hash: planHash }).eq('id', listId), 'Lijst bijwerken');
+}
+
+export async function updateShoppingItem(id: string, p: Partial<Pick<ShoppingItemRow, 'checked' | 'in_house'>>) {
+  await run(supabase.from('shopping_items').update(p).eq('id', id), 'Boodschappen bewaren');
+}
+
+export async function addManualItem(listId: string, name: string, department: string | null, position: number): Promise<ShoppingItemRow> {
+  return one(
+    supabase.from('shopping_items').insert({ list_id: listId, name: name.trim(), department, manual: true, position }).select(ITEM_COLS).single(),
+    'Toevoegen',
+  );
+}
+
+export async function deleteShoppingItem(id: string) {
+  await run(supabase.from('shopping_items').delete().eq('id', id), 'Verwijderen');
+}
+
+export async function setListStatus(id: string, status: 'open' | 'done') {
+  await run(supabase.from('shopping_lists').update({ status }).eq('id', id), 'Lijst bewaren');
+}
+
+export async function deleteShoppingList(id: string) {
+  await run(supabase.from('shopping_lists').delete().eq('id', id), 'Lijst verwijderen');
 }
