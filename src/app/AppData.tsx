@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import * as db from '../lib/db';
+import * as offline from '../lib/offline';
 import type { MealKind, OptionRow, PortionGoalRow, SettingsRow, Theme } from '../lib/database.types';
 import type { Goal } from '../lib/calc';
 
@@ -52,16 +53,27 @@ export function BasicsProvider({ children, fallback }: { children: ReactNode; fa
   const [state, setState] = useState<BasicsState>({ status: 'loading' });
   const [data, setData] = useState<{ settings: SettingsRow; goals: PortionGoalRow[]; options: OptionRow[] } | null>(null);
 
+  const { session } = useSession();
+  const key = offline.keys(session?.user.id ?? 'anon').basics;
+
   const load = useCallback(async () => {
     try {
       await db.ensureDefaults();
       const [settings, goals, options] = await Promise.all([db.getSettings(), db.getPortionGoals(), db.getOptions()]);
       setData({ settings, goals, options });
       setState({ status: 'ready' });
+      void offline.setItem(key, { settings, goals, options });
     } catch (e) {
-      setState({ status: 'error', error: (e as Error).message });
+      // Offline: verder met de kopie van dit toestel, als die er is.
+      const cached = offline.isNetworkError(e) ? await offline.getItem<{ settings: SettingsRow; goals: PortionGoalRow[]; options: OptionRow[] }>(key) : undefined;
+      if (cached) {
+        setData(cached);
+        setState({ status: 'ready' });
+      } else {
+        setState({ status: 'error', error: (e as Error).message });
+      }
     }
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     load();

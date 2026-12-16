@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as db from '../lib/db';
 import type { Dataset } from '../lib/db';
+import * as offline from '../lib/offline';
+import type { QueuedOp } from '../lib/offline';
+import { useSession } from './AppData';
 import type { IngredientRow, MealIngredientRow, MealRow, MealStepRow } from '../lib/database.types';
 import {
   bestBefore,
@@ -42,6 +45,18 @@ interface Store {
   /** Lokaal bijwerken zonder te herladen (bv. na een bewaard ingrediënt). */
   patch: (fn: (d: Dataset) => Dataset) => void;
   loadedAt: number;
+  /** Is er verbinding met de database? */
+  online: boolean;
+  /** Toont de app een kopie van dit toestel (nog niet bijgewerkt)? */
+  fromCache: boolean;
+  /** Wat offline gebeurde en nog verstuurd moet worden. */
+  pending: number;
+  /** Proberen te versturen; lukt het niet door het netwerk, dan in de wachtrij. Geeft 'sent' of 'queued'. */
+  runOrQueue: (op: QueuedOp) => Promise<'sent' | 'queued'>;
+  /** Rechtstreeks in de wachtrij zetten (na een netwerkfout). */
+  enqueue: (op: QueuedOp) => Promise<void>;
+  /** Een wachtende actie schrappen (bv. "Maak ongedaan" op iets dat nog niet verstuurd is). */
+  dropQueued: (opId: string) => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -64,20 +79,62 @@ const toValues = (i: IngredientRow): IngredientValues => ({
 });
 
 export function StoreProvider({ children, fallback }: { children: ReactNode; fallback: (s: StoreState, retry: () => void) => ReactNode }) {
+  const { session } = useSession();
+  const uid = session?.user.id ?? 'anon';
+  const k = useMemo(() => offline.keys(uid), [uid]);
   const [state, setState] = useState<StoreState>({ status: 'loading' });
-  const [data, setData] = useState<Dataset | null>(null);
+  // base = laatste kopie uit de database; queue = wat offline gebeurde. Wat je ziet = base + queue.
+  const [base, setBase] = useState<Dataset | null>(null);
+  const [queue, setQueue] = useState<QueuedOp[]>([]);
   const [loadedAt, setLoadedAt] = useState(0);
+  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [fromCache, setFromCache] = useState(false);
   const loading = useRef<Promise<void> | null>(null);
+  const queueRef = useRef<QueuedOp[]>([]);
+
+  const saveQueue = useCallback(
+    async (q: QueuedOp[]) => {
+      queueRef.current = q;
+      setQueue(q);
+      await offline.setItem(k.queue, q);
+    },
+    [k],
+  );
+
+  /** Wachtrij versturen, in volgorde. Stopt bij een netwerkfout; andere fouten worden overgeslagen. */
+  const flush = useCallback(async (): Promise<string[]> => {
+    const problems: string[] = [];
+    let q = [...queueRef.current];
+    while (q.length) {
+      const op = q[0];
+      try {
+        if (op.kind === 'eat') await db.markEaten(op.input);
+        else await db.updateShoppingItem(op.itemId, op.patch);
+      } catch (e) {
+        if (offline.isNetworkError(e)) break;
+        problems.push((e as Error).message);
+      }
+      q = q.slice(1);
+      await saveQueue(q);
+    }
+    return problems;
+  }, [saveQueue]);
 
   const refresh = useCallback(async () => {
     if (loading.current) return loading.current;
     loading.current = (async () => {
       try {
+        if (queueRef.current.length) await flush();
         const d = await db.loadDataset();
-        setData(d);
+        setBase(d);
         setLoadedAt(Date.now());
+        setFromCache(false);
+        setOnline(true);
         setState({ status: 'ready' });
+        void offline.setItem(k.base, d);
+        void offline.setItem(k.at, Date.now());
       } catch (e) {
+        if (offline.isNetworkError(e)) setOnline(false);
         setState((s) => (s.status === 'ready' ? s : { status: 'error', error: (e as Error).message }));
         throw e;
       } finally {
@@ -85,20 +142,72 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       }
     })();
     return loading.current;
-  }, []);
+  }, [flush, k]);
 
+  // Eerst de kopie van dit toestel tonen (snel, ook offline), dan bijwerken uit de database.
   useEffect(() => {
-    refresh().catch(() => {});
-  }, [refresh]);
+    let alive = true;
+    (async () => {
+      const [cached, q, at] = await Promise.all([offline.getItem<Dataset>(k.base), offline.getItem<QueuedOp[]>(k.queue), offline.getItem<number>(k.at)]);
+      if (!alive) return;
+      queueRef.current = q ?? [];
+      setQueue(q ?? []);
+      if (cached) {
+        setBase(cached);
+        setLoadedAt(at ?? 0);
+        setFromCache(true);
+        setState({ status: 'ready' });
+      }
+      refresh().catch(() => {});
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [k, refresh]);
 
-  // Terug in de app na een tijdje: gegevens bijwerken.
+  // Terug in de app na een tijdje, of terug online: bijwerken (en de wachtrij versturen).
   useEffect(() => {
-    const on = () => {
+    const onVisible = () => {
       if (document.visibilityState === 'visible' && Date.now() - loadedAt > 60_000) refresh().catch(() => {});
     };
-    document.addEventListener('visibilitychange', on);
-    return () => document.removeEventListener('visibilitychange', on);
+    const onOnline = () => {
+      setOnline(true);
+      refresh().catch(() => {});
+    };
+    const onOffline = () => setOnline(false);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
   }, [refresh, loadedAt]);
+
+  const runOrQueue = useCallback(
+    async (op: QueuedOp): Promise<'sent' | 'queued'> => {
+      if (navigator.onLine !== false && !queueRef.current.length) {
+        try {
+          if (op.kind === 'eat') await db.markEaten(op.input);
+          else await db.updateShoppingItem(op.itemId, op.patch);
+          return 'sent';
+        } catch (e) {
+          if (!offline.isNetworkError(e)) throw e;
+          setOnline(false);
+        }
+      }
+      await saveQueue([...queueRef.current, op]);
+      return 'queued';
+    },
+    [saveQueue],
+  );
+
+  const enqueue = useCallback(async (op: QueuedOp) => saveQueue([...queueRef.current, op]), [saveQueue]);
+
+  const dropQueued = useCallback(async (opId: string) => saveQueue(queueRef.current.filter((o) => o.id !== opId)), [saveQueue]);
+
+  const data = useMemo(() => (base ? offline.applyQueue(base, queue) : null), [base, queue]);
 
   const value = useMemo<Store | null>(() => {
     if (!data) return null;
@@ -146,10 +255,21 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       mealById: new Map(meals.map((m) => [m.meal.id, m])),
       today,
       refresh,
-      patch: (fn) => setData((d) => (d ? fn(d) : d)),
+      patch: (fn) =>
+        setBase((d) => {
+          const next = d ? fn(d) : d;
+          if (next) void offline.setItem(k.base, next);
+          return next;
+        }),
       loadedAt,
+      online,
+      fromCache,
+      pending: queue.length,
+      runOrQueue,
+      enqueue,
+      dropQueued,
     };
-  }, [data, refresh, loadedAt]);
+  }, [data, refresh, loadedAt, online, fromCache, queue.length, runOrQueue, enqueue, dropQueued, k]);
 
   if (state.status !== 'ready' || !value) {
     return (

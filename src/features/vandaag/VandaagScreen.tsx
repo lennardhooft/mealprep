@@ -4,7 +4,7 @@ import { Check, Plus, ShoppingBasket, Snowflake, Sun, Trash2, Undo2, Utensils } 
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { useStore, type MealView } from '../../app/Store';
-import { useEat } from '../../app/actions';
+import { useEat, useUndoEaten } from '../../app/actions';
 import { buildDay, MOMENTS } from '../../app/derive';
 import { GoalBadge } from '../../components/kit';
 import { EmptyState, Notice } from '../../components/ui';
@@ -22,6 +22,7 @@ export function VandaagScreen() {
   const { data, meals, mealById, today, refresh } = useStore();
   const { dayGoal, goalFor } = useBasics();
   const eat = useEat();
+  const undoEaten = useUndoEaten();
   const toast = useToast();
   const shortage = useFreezerShortage();
   const toBuy = useShoppingBadge();
@@ -54,8 +55,7 @@ export function VandaagScreen() {
 
   async function undo(logId: string, name: string) {
     try {
-      await db.undoEaten(logId);
-      await refresh();
+      await undoEaten(logId);
       toast(`${name}: niet meer als gegeten geteld`);
     } catch (e) {
       toast((e as Error).message);

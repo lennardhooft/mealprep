@@ -1393,3 +1393,64 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
+/* Offline-label en nieuwe versie */
+.statusbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  padding: calc(var(--s2) + var(--safe-top, 0px)) var(--s4) var(--s2);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.statusbar--update {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.statusbar--update .btn {
+  min-height: 36px;
+  padding: 0 var(--s3);
+}
+
+/* Inzichten: grafiek */
+.chart__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+}
+
+.chart__bar {
+  fill: var(--primary);
+  transition: opacity var(--dur);
+}
+
+.chart__svg:hover .chart__bar:not(.is-active) {
+  opacity: 0.55;
+}
+
+.chart__axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart__goal {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.chart__label {
+  fill: var(--muted);
+  font-size: 10px;
+  font-family: var(--font);
+}

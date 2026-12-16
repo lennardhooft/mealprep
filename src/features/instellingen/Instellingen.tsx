@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Carrot, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { BarChart3, ChevronRight, Carrot, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { Notice } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { GoalsForm, goalsFrom } from './GoalsForm';
+import { BackupSection } from '../backup/BackupSection';
 import * as db from '../../lib/db';
 import type { Theme } from '../../lib/database.types';
 
@@ -60,6 +61,14 @@ export function Instellingen() {
           </span>
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
+        <Link to="/inzichten" className="list-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <BarChart3 size={20} aria-hidden="true" />
+          <span className="list-row__main">
+            <span className="list-row__title">Inzichten</span>
+            <span className="small muted">Kcal en eiwit per dag, vaakst gegeten meals</span>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
       </nav>
 
       <section className="stack" aria-labelledby="doelen">
@@ -101,6 +110,8 @@ export function Instellingen() {
         </div>
       </section>
 
+      <BackupSection />
+
       <section className="stack" aria-labelledby="uitleg">
         <h2 id="uitleg" className="section-title">
           Zo werkt de app
@@ -117,6 +128,10 @@ export function Instellingen() {
           <p>
             <strong>Week</strong> plant je meals, <strong>Boodschappen</strong> telt op wat je nodig hebt, en de <strong>Vriezer</strong> houdt bij wat er
             ligt en wat eerst op moet.
+          </p>
+          <p>
+            <strong>Offline</strong>: zonder verbinding zie je de laatst bekende gegevens. Afvinken op je boodschappenlijst en "Opgegeten" werken ook
+            offline; die worden verstuurd zodra je weer verbinding hebt. Recepten bewerken en back-ups kunnen alleen online.
           </p>
         </div>
       </section>

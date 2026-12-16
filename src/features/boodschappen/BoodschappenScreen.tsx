@@ -12,6 +12,7 @@ import { date, num, weight } from '../../lib/format';
 import * as db from '../../lib/db';
 import type { ShoppingItemRow, ShoppingListRow } from '../../lib/database.types';
 import { computeItems, needsFor, planHash } from './shopping';
+import { newOpId } from '../../app/derive';
 
 /** De lijst waar je nu mee bezig bent: de nieuwste open lijst. */
 export function useOpenList(): ShoppingListRow | undefined {
@@ -196,7 +197,7 @@ function CustomListSheet({ open, onClose, listId }: { open: boolean; onClose: ()
 // ---------------------------------------------------------------- De lijst
 
 function ListView({ list }: { list: ShoppingListRow }) {
-  const { data, mealById, ingredientById, refresh, patch } = useStore();
+  const { data, mealById, ingredientById, refresh, patch, runOrQueue } = useStore();
   const { optionsOf } = useBasics();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
@@ -231,7 +232,8 @@ function ListView({ list }: { list: ShoppingListRow }) {
   async function setItem(item: ShoppingItemRow, p: Partial<Pick<ShoppingItemRow, 'checked' | 'in_house'>>) {
     patch((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, ...p } : i)) }));
     try {
-      await db.updateShoppingItem(item.id, p);
+      // Offline gaat het vinkje in de wachtrij en blijft het gewoon staan.
+      await runOrQueue({ kind: 'shop', id: newOpId(), at: Date.now(), itemId: item.id, patch: p });
     } catch (e) {
       patch((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? item : i)) }));
       toast((e as Error).message);

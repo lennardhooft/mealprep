@@ -471,3 +471,59 @@ revoke all on function mealprep.touch_updated_at() from public, anon;
 -- Nieuwe tabellen of functies in dit schema krijgen standaard geen rechten voor anon.
 alter default privileges in schema mealprep revoke all on tables from public, anon;
 alter default privileges in schema mealprep revoke all on functions from public, anon;
+
+-- ---------------------------------------------------------------------------
+-- Back-up terugzetten: alles in één transactie. Lukt één rij niet, dan verandert er niets.
+-- p = de JSON-back-up uit de app: {"app":"mealprep","version":1,"data":{"meals":[...], ...}}
+-- Je eigen gegevens worden vervangen door die van de back-up. Rijen krijgen altijd jouw user_id,
+-- ook als de back-up van een ander account komt; andermans gegevens raak je nooit aan (RLS).
+-- ---------------------------------------------------------------------------
+create or replace function mealprep.restore_backup(p jsonb)
+returns jsonb
+language plpgsql security invoker set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  -- volgorde van invoegen; verwijderen gebeurt in omgekeerde volgorde (vreemde sleutels)
+  tbls text[] := array['options', 'ingredients', 'meals', 'meal_ingredients', 'meal_steps', 'freezer_batches',
+                       'plan_entries', 'plan_extras', 'eaten_log', 'shopping_lists', 'shopping_list_meals', 'shopping_items',
+                       'portion_goals'];
+  t text;
+  rows jsonb;
+  counts jsonb := '{}'::jsonb;
+  n integer;
+  i integer;
+begin
+  if uid is null then raise exception 'Niet ingelogd'; end if;
+  if coalesce(p->>'app', '') <> 'mealprep' or jsonb_typeof(p->'data') <> 'object' then
+    raise exception 'Dit bestand is geen back-up van Mealprep' using errcode = '22023';
+  end if;
+
+  for i in reverse array_length(tbls, 1)..1 loop
+    execute format('delete from mealprep.%I where user_id = $1', tbls[i]) using uid;
+  end loop;
+
+  foreach t in array tbls loop
+    select coalesce(jsonb_agg(e || jsonb_build_object('user_id', uid)), '[]'::jsonb)
+      into rows
+      from jsonb_array_elements(coalesce(p->'data'->t, '[]'::jsonb)) e;
+    execute format('insert into mealprep.%1$I select * from jsonb_populate_recordset(null::mealprep.%1$I, $1)', t) using rows;
+    get diagnostics n = row_count;
+    counts := counts || jsonb_build_object(t, n);
+  end loop;
+
+  -- Instellingen: één rij per gebruiker, bijwerken in plaats van vervangen.
+  if jsonb_typeof(p->'data'->'settings') = 'array' and jsonb_array_length(p->'data'->'settings') > 0 then
+    insert into mealprep.settings (user_id, day_max_kcal, day_min_protein, theme, onboarded)
+    select uid, s.day_max_kcal, s.day_min_protein, coalesce(s.theme, 'system'), true
+      from jsonb_populate_record(null::mealprep.settings, p->'data'->'settings'->0) s
+    on conflict (user_id) do update
+      set day_max_kcal = excluded.day_max_kcal, day_min_protein = excluded.day_min_protein,
+          theme = excluded.theme, onboarded = true;
+  end if;
+
+  return counts;
+end;
+$$;
+
+revoke all on function mealprep.restore_backup(jsonb) from public, anon;
+grant execute on function mealprep.restore_backup(jsonb) to authenticated;

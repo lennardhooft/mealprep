@@ -2,6 +2,7 @@
 import { supabase } from './supabase';
 import { friendlyError } from './errors';
 import { addDays, todayISO } from './calc';
+import { clearAll } from './offline';
 import type { MealKind, OptionList, OptionRow, PortionGoalRow, SettingsRow, Theme } from './database.types';
 import type {
   EatenLogRow,
@@ -44,6 +45,8 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signOut() {
+  // De kopie op dit toestel mee wissen: na uitloggen blijft er niets van je gegevens achter.
+  await clearAll();
   await supabase.auth.signOut({ scope: 'local' });
 }
 

@@ -204,6 +204,7 @@ export type Database = {
         Returns: EatenLogRow & Timestamps;
       };
       undo_eaten: { Args: { p_log_id: string }; Returns: boolean };
+      restore_backup: { Args: { p: Record<string, unknown> }; Returns: Record<string, number> };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

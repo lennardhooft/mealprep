@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { BasicsProvider, SessionProvider, useBasics, useSession } from './AppData';
 import { StoreProvider } from './Store';
@@ -6,19 +7,23 @@ import { ToastProvider } from '../components/toast';
 import { ErrorState, Loading } from '../components/ui';
 import { Login } from '../features/auth/Login';
 import { Onboarding } from '../features/start/Onboarding';
-import { Instellingen } from '../features/instellingen/Instellingen';
 import { VandaagScreen } from '../features/vandaag/VandaagScreen';
 import { WeekScreen } from '../features/week/WeekScreen';
 import { BoodschappenScreen, useShoppingBadge } from '../features/boodschappen/BoodschappenScreen';
 import { VriezerScreen } from '../features/vriezer/VriezerScreen';
 import { useStore } from './Store';
+import { OfflineBar, UpdatePrompt } from './StatusBar';
 import { MealsScreen } from '../features/meals/MealsScreen';
 import { MealCard } from '../features/meals/MealCard';
-import { MealEditor } from '../features/meals/MealEditor';
-import { CookMode } from '../features/meals/CookMode';
-import { Compare } from '../features/meals/Compare';
-import { IngredientsScreen } from '../features/ingredienten/IngredientsScreen';
 import { configError } from '../lib/supabase';
+
+// Schermen die je niet bij elke start nodig hebt, laden pas als je ze opent.
+const MealEditor = lazy(() => import('../features/meals/MealEditor').then((m) => ({ default: m.MealEditor })));
+const CookMode = lazy(() => import('../features/meals/CookMode').then((m) => ({ default: m.CookMode })));
+const Compare = lazy(() => import('../features/meals/Compare').then((m) => ({ default: m.Compare })));
+const IngredientsScreen = lazy(() => import('../features/ingredienten/IngredientsScreen').then((m) => ({ default: m.IngredientsScreen })));
+const InzichtenScreen = lazy(() => import('../features/inzichten/InzichtenScreen').then((m) => ({ default: m.InzichtenScreen })));
+const Instellingen = lazy(() => import('../features/instellingen/Instellingen').then((m) => ({ default: m.Instellingen })));
 
 // Elk scherm en elke meal heeft een eigen adres.
 const router = createBrowserRouter(
@@ -39,6 +44,7 @@ const router = createBrowserRouter(
         { path: '/boodschappen', element: <BoodschappenScreen /> },
         { path: '/vriezer', element: <VriezerScreen /> },
         { path: '/instellingen', element: <Instellingen /> },
+        { path: '/inzichten', element: <InzichtenScreen /> },
         { path: '*', element: <Navigate to="/vandaag" replace /> },
       ],
     },
@@ -102,7 +108,11 @@ function Shell() {
   const cooking = /\/koken$/.test(loc.pathname);
   return (
     <div className={`shell${cooking ? ' is-cooking' : ''}`}>
-      <Outlet />
+      <OfflineBar />
+      <UpdatePrompt />
+      <Suspense fallback={<Loading />}>
+        <Outlet />
+      </Suspense>
       {!cooking && <Tabs />}
     </div>
   );
