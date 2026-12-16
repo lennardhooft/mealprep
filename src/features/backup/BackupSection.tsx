@@ -137,7 +137,7 @@ export function BackupSection() {
                 </span>
               )}
             </p>
-            <table className="compare">
+            <table className="datatable">
               <thead>
                 <tr>
                   <th scope="col" />

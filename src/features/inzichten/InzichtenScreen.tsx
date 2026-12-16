@@ -139,7 +139,7 @@ export function InzichtenScreen() {
           </div>
           {asTable ? (
             <section className="card" aria-label="Kcal en eiwit per dag">
-              <table className="compare">
+              <table className="datatable">
                 <thead>
                   <tr>
                     <th scope="col">Dag</th>
