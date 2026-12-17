@@ -83,10 +83,13 @@ create table if not exists mealprep.ingredients (
   carbs            numeric not null default 0 check (carbs >= 0),
   grams_per_piece  numeric check (grams_per_piece is null or grams_per_piece > 0),
   note             text,
+  always_in_house  boolean default false,  -- altijd in huis (kruiden, zout, olie): komt nooit op de boodschappenlijst
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now(),
   unique (id, user_id)
 );
+-- Voor databases van vóór deze kolom. Leeg (null) telt als nee, zodat oude back-ups nog terug te zetten zijn.
+alter table mealprep.ingredients add column if not exists always_in_house boolean default false;
 create unique index if not exists ingredients_user_name_uq on mealprep.ingredients (user_id, lower(btrim(name)));
 comment on table mealprep.ingredients is 'Kcal, eiwit, vet en koolhydraten per 100 g. Macro''s van meals worden altijd hieruit berekend.';
 

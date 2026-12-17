@@ -49,6 +49,8 @@ export type IngredientRow = {
   carbs: number;
   grams_per_piece: number | null;
   note: string | null;
+  /** Altijd in huis: komt nooit op de boodschappenlijst. Leeg telt als nee. */
+  always_in_house?: boolean | null;
 };
 
 export type MealRow = {

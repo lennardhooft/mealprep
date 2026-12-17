@@ -143,7 +143,7 @@ const ITEM_COLS = 'id, user_id, list_id, ingredient_id, name, amount_g, departme
 export async function loadDataset(): Promise<Dataset> {
   const since = addDays(todayISO(), -120);
   const [ingredients, meals, lines, steps, batches, eaten, plan, extras, lists, listMeals, items] = await Promise.all([
-    run(supabase.from('ingredients').select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note').order('name'), 'Ingrediënten laden'),
+    run(supabase.from('ingredients').select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note, always_in_house').order('name'), 'Ingrediënten laden'),
     run(
       supabase
         .from('meals')
@@ -185,7 +185,7 @@ export type IngredientInput = Omit<IngredientRow, 'id' | 'user_id'>;
 
 export async function createIngredient(v: IngredientInput): Promise<IngredientRow> {
   return one(
-    supabase.from('ingredients').insert({ ...v, name: v.name.trim() }).select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note').single(),
+    supabase.from('ingredients').insert({ ...v, name: v.name.trim() }).select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note, always_in_house').single(),
     'Ingrediënt bewaren',
   );
 }
@@ -196,7 +196,7 @@ export async function updateIngredient(id: string, v: IngredientInput): Promise<
       .from('ingredients')
       .update({ ...v, name: v.name.trim() })
       .eq('id', id)
-      .select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note')
+      .select('id, user_id, name, department, kcal, protein, fat, carbs, grams_per_piece, note, always_in_house')
       .single(),
     'Ingrediënt bewaren',
   );

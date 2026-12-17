@@ -78,6 +78,7 @@ export function IngredientsScreen() {
                       <span className="list-row__title">{i.name}</span>
                       <span className="meta">
                         <span>{i.department ?? 'Geen afdeling'}</span>
+                        {i.always_in_house && <span>altijd in huis</span>}
                         {usage.get(i.id) ? <span>in {usage.get(i.id) === 1 ? '1 meal' : `${usage.get(i.id)} meals`}</span> : <span>nog in geen meal</span>}
                       </span>
                     </span>

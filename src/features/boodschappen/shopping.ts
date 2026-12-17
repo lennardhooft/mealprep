@@ -41,10 +41,12 @@ export function computeItems(
   departmentOrder: string[],
   previous: ShoppingItemRow[] = [],
 ): ItemInput[] {
+  // Wat altijd in huis is (kruiden, zout, olie), komt nooit op de lijst.
+  const inHouse = new Set(data.ingredients.filter((i) => i.always_in_house).map((i) => i.id));
   const meals = needs
     .map((n) => mealById.get(n.mealId))
     .filter((v): v is MealView => !!v)
-    .map((v) => ({ id: v.meal.id, portionsPerBatch: Number(v.meal.portions_per_batch), lines: v.recipe }));
+    .map((v) => ({ id: v.meal.id, portionsPerBatch: Number(v.meal.portions_per_batch), lines: v.recipe.filter((l) => !inHouse.has(l.ingredientId)) }));
   const rows = buildShopping(
     needs,
     meals,

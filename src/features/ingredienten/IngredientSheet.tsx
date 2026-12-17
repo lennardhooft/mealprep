@@ -18,10 +18,11 @@ type Form = {
   fat: number | null;
   carbs: number | null;
   grams_per_piece: number | null;
+  always_in_house: boolean;
   note: string;
 };
 
-const empty = (name = ''): Form => ({ name, department: null, kcal: null, protein: null, fat: null, carbs: null, grams_per_piece: null, note: '' });
+const empty = (name = ''): Form => ({ name, department: null, kcal: null, protein: null, fat: null, carbs: null, grams_per_piece: null, always_in_house: false, note: '' });
 
 /**
  * Ingrediënt toevoegen of aanpassen, met waarden per 100 g.
@@ -62,6 +63,7 @@ export function IngredientSheet({
             fat: Number(ingredient.fat),
             carbs: Number(ingredient.carbs),
             grams_per_piece: ingredient.grams_per_piece,
+            always_in_house: !!ingredient.always_in_house,
             note: ingredient.note ?? '',
           }
         : empty(initialName ?? ''),
@@ -91,6 +93,7 @@ export function IngredientSheet({
       fat: f.fat ?? 0,
       carbs: f.carbs ?? 0,
       grams_per_piece: f.grams_per_piece,
+      always_in_house: f.always_in_house,
       note: f.note.trim() || null,
     };
     try {
@@ -166,6 +169,15 @@ export function IngredientSheet({
         hint="Optioneel. Dan toont de boodschappenlijst ook ongeveer hoeveel stuks."
         min={0.01}
       />
+      <label className="check-row">
+        <input type="checkbox" checked={f.always_in_house} onChange={(e) => setF({ ...f, always_in_house: e.target.checked })} />
+        <span>
+          Altijd in huis
+          <span className="small muted" style={{ display: 'block' }}>
+            Zoals kruiden, zout of olie. Komt nooit op je boodschappenlijst.
+          </span>
+        </span>
+      </label>
       <div className="field">
         <label className="field__label" htmlFor="ingr-note">
           Notitie
