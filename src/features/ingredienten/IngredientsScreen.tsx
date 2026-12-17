@@ -82,8 +82,9 @@ export function IngredientsScreen() {
                       </span>
                     </span>
                     <span className="list-row__end">
-                      <strong>{kcal(Number(i.kcal))}</strong>
-                      <span className="small muted">kcal</span>
+                      <span className="list-row__kcal">
+                        <strong>{kcal(Number(i.kcal))}</strong> <span className="small muted">kcal</span>
+                      </span>
                       <span className="small">{num(Number(i.protein), 1)} g eiwit</span>
                     </span>
                   </button>

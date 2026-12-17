@@ -11,7 +11,7 @@ import * as db from '../../lib/db';
 import type { Theme } from '../../lib/database.types';
 
 const THEMES: { value: Theme; label: string; icon: React.ReactNode }[] = [
-  { value: 'system', label: 'Zoals het toestel', icon: <Monitor size={18} aria-hidden="true" /> },
+  { value: 'system', label: 'Auto', icon: <Monitor size={18} aria-hidden="true" /> },
   { value: 'light', label: 'Licht', icon: <Sun size={18} aria-hidden="true" /> },
   { value: 'dark', label: 'Donker', icon: <Moon size={18} aria-hidden="true" /> },
 ];
@@ -118,7 +118,7 @@ export function Instellingen() {
         </h2>
         <div className="card stack small">
           <p>
-            <strong>Meals</strong>: elk recept met zijn ingrediënten en stappen. Kcal en eiwit worden altijd berekend uit de waarden per 100 g van je
+            <strong>Meals</strong>: elk recept met zijn ingrediënten. Kcal en eiwit worden altijd berekend uit de waarden per 100 g van je
             ingrediënten, dus een aangepast etiket werkt overal meteen door.
           </p>
           <p>

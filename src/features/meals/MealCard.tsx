@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArchiveRestore, CalendarPlus, ChefHat, Clock, Heart, Pencil, ShoppingBasket, Snowflake } from 'lucide-react';
+import { ArchiveRestore, CalendarPlus, ChefHat, Heart, RotateCcw, Pencil, ShoppingBasket, Snowflake } from 'lucide-react';
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { useStore } from '../../app/Store';
@@ -37,7 +37,7 @@ export function MealCard() {
     );
   }
 
-  const { meal, recipe, steps } = view;
+  const { meal, recipe } = view;
   const goal = goalFor(meal.kind);
   const cook = cookFor(recipe, ing, batch, portions);
   const splitMacros = redistributeBatch(recipe, ing, split);
@@ -46,11 +46,17 @@ export function MealCard() {
 
   async function toggleFavorite() {
     const next = !meal.favorite;
-    patch((d) => ({ ...d, meals: d.meals.map((m) => (m.id === meal.id ? { ...m, favorite: next } : m)) }));
+    patch((d) => ({
+      ...d,
+      meals: d.meals.map((m) => (m.id === meal.id ? { ...m, favorite: next } : m)),
+    }));
     try {
       await db.setMealFlags(meal.id, { favorite: next });
     } catch (e) {
-      patch((d) => ({ ...d, meals: d.meals.map((m) => (m.id === meal.id ? { ...m, favorite: !next } : m)) }));
+      patch((d) => ({
+        ...d,
+        meals: d.meals.map((m) => (m.id === meal.id ? { ...m, favorite: !next } : m)),
+      }));
       toast((e as Error).message);
     }
   }
@@ -77,7 +83,15 @@ export function MealCard() {
       }
     >
       <header className="stack">
-        <h1 style={{ fontSize: 'var(--fs-2xl)', lineHeight: 1.15, overflowWrap: 'anywhere' }}>{meal.name}</h1>
+        <h1
+          style={{
+            fontSize: 'var(--fs-2xl)',
+            lineHeight: 1.15,
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {meal.name}
+        </h1>
         <div className="meta">
           <span>{KIND_LABEL[meal.kind]}</span>
           {meal.type && <span>{meal.type}</span>}
@@ -116,39 +130,21 @@ export function MealCard() {
         {recipe.length === 0 && <p className="small muted">Deze meal heeft nog geen ingrediënten. Tik op Bewerken om ze toe te voegen.</p>}
       </section>
 
-      <div className="stack">
-        <Link to={`/meals/${meal.id}/koken?porties=${portions}`} className="btn btn--primary btn--block" style={{ minHeight: 56 }}>
-          <ChefHat size={20} aria-hidden="true" />
-          Start met koken
-        </Link>
-        <div className="grid-2">
-          <button type="button" className="btn" onClick={() => setFreezeOpen(true)}>
-            <Snowflake size={18} aria-hidden="true" />
-            In vriezer
-          </button>
-          <button type="button" className="btn" onClick={toggleFavorite} aria-pressed={meal.favorite}>
-            <Heart size={18} aria-hidden="true" style={meal.favorite ? { color: 'var(--accent)', fill: 'currentColor' } : undefined} />
-            {meal.favorite ? 'Favoriet' : 'Favoriet maken'}
-          </button>
-          <button type="button" className="btn" onClick={() => setPlanOpen(true)} disabled={meal.archived}>
-            <CalendarPlus size={18} aria-hidden="true" />
-            Zet in week
-          </button>
-          <button type="button" className="btn" onClick={() => setListOpen(true)} disabled={recipe.length === 0}>
-            <ShoppingBasket size={18} aria-hidden="true" />
-            Op boodschappenlijst
-          </button>
-        </div>
-      </div>
-
       <section className="stack" aria-labelledby="koken">
         <h2 id="koken" className="section-title">
-          Hoeveel porties kook je?
+          Hoeveel porties maak je?
         </h2>
-        <Stepper label="Porties koken" value={portions} onChange={setPortions} min={1} max={60} unit={(n) => (n === 1 ? 'portie' : 'porties')} />
+        <Stepper label="Porties maken" value={portions} onChange={setPortions} min={1} max={60} unit={(n) => (n === 1 ? 'portie' : 'porties')} />
         <p className="small muted">
-          Dezelfde portie, meer of minder koken. Het recept is voor {num(batch, 1)} {batch === 1 ? 'portie' : 'porties'}.
+          Het recept is voor {num(batch, 1)} {batch === 1 ? 'portie' : 'porties'}. De hoeveelheden hieronder, de boodschappenlijst en het invriezen volgen dit
+          aantal.
         </p>
+        {portions !== batch && (
+          <button type="button" className="btn btn--ghost" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setPortions(batch)}>
+            <RotateCcw size={16} aria-hidden="true" />
+            Terug naar {num(batch, 1)} porties
+          </button>
+        )}
         {recipe.length > 0 && (
           <div className="list" role="table" aria-label="Ingrediënten">
             <div className="ing-row ing-row--head" role="row">
@@ -160,10 +156,10 @@ export function MealCard() {
               <div className="ing-row" role="row" key={i}>
                 <span role="cell" className="ing-row__name">
                   {ingredientById.get(l.line.ingredientId)?.name ?? 'Onbekend ingrediënt'}
-                  {l.line.basis === 'portion' ? (
-                    <small className="muted"> · {l.measure ? `${l.measure} per portie` : 'per portie'}</small>
-                  ) : (
-                    l.measure && <small className="muted"> · {l.measure}</small>
+                  {(l.line.basis === 'portion' || l.measure) && (
+                    <small className="ing-row__measure muted">
+                      {l.line.basis === 'portion' ? (l.measure ? `${l.measure} per portie` : 'per portie') : l.measure}
+                    </small>
                   )}
                 </span>
                 <span role="cell" className="num">
@@ -175,7 +171,7 @@ export function MealCard() {
               </div>
             ))}
             <div className="ing-row ing-row--total" role="row">
-              <span role="cell">Totaal voor {num(portions, 1)} porties</span>
+              <span role="cell">Totaal</span>
               <span role="cell" className="num">
                 {kcal(cook.total.kcal)} kcal
               </span>
@@ -186,6 +182,27 @@ export function MealCard() {
           </div>
         )}
       </section>
+
+      <div className="stack">
+        <div className="grid-2">
+          <button type="button" className="btn" onClick={() => setFreezeOpen(true)}>
+            <Snowflake size={18} aria-hidden="true" />
+            Invriezen
+          </button>
+          <button type="button" className="btn" onClick={toggleFavorite} aria-pressed={meal.favorite}>
+            <Heart size={18} aria-hidden="true" style={meal.favorite ? { color: 'var(--accent)', fill: 'currentColor' } : undefined} />
+            Favoriet
+          </button>
+          <button type="button" className="btn" onClick={() => setPlanOpen(true)} disabled={meal.archived}>
+            <CalendarPlus size={18} aria-hidden="true" />
+            Zet in week
+          </button>
+          <button type="button" className="btn" onClick={() => setListOpen(true)} disabled={recipe.length === 0}>
+            <ShoppingBasket size={18} aria-hidden="true" />
+            Op lijst ({num(portions, 1)})
+          </button>
+        </div>
+      </div>
 
       {recipe.length > 0 && (
         <section className="card stack" aria-labelledby="verdelen">
@@ -217,28 +234,6 @@ export function MealCard() {
           </p>
         )}
       </section>
-
-      {steps.length > 0 && (
-        <section className="stack" aria-labelledby="bereiding">
-          <h2 id="bereiding" className="section-title">
-            Bereiding
-          </h2>
-          <ol className="steps">
-            {steps.map((s) => (
-              <li key={s.id}>
-                <span style={{ whiteSpace: 'pre-wrap' }}>{s.text}</span>
-                {s.timer_minutes && (
-                  <span className="meta">
-                    <span>
-                      <Clock size={14} aria-hidden="true" /> {num(s.timer_minutes, 1)} min
-                    </span>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
 
       {meal.notes && (
         <section className="stack" aria-labelledby="notities">

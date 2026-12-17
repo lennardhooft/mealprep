@@ -1,6 +1,6 @@
 # Mealprep
 
-Een app voor je gsm om je meals te bewaren, te koken, te plannen, boodschappen te doen en bij te houden wat er in je vriezer ligt. Je zet hem op je beginscherm en hij werkt ook als de verbinding even wegvalt.
+Een app voor je gsm om je meals te bewaren, te plannen, boodschappen te doen en bij te houden wat er in je vriezer ligt. Je zet hem op je beginscherm en hij werkt ook als de verbinding even wegvalt.
 
 - **Online:** https://lennardhooft.github.io/mealprep/
 - **Gegevens:** Supabase (database en login). Alleen jij kunt inloggen; er is geen registratiescherm.

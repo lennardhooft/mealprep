@@ -176,27 +176,27 @@ export function VandaagScreen() {
                     Ongedaan
                   </button>
                 ) : (
-                  <div className="row today-entry__actions">
-                    {v && (
-                      <button
-                        type="button"
-                        className="btn btn--primary"
-                        onClick={() => eat({ view: v, portions: Number(e.entry.portions), fromFreezer: e.entry.from_freezer, planEntryId: e.entry.id })}
-                      >
-                        <Utensils size={18} aria-hidden="true" />
-                        Opgegeten
-                      </button>
-                    )}
+                  <>
                     <button
                       type="button"
-                      className="icon-btn"
+                      className="icon-btn today-entry__remove"
                       aria-label={`${v?.meal.name ?? 'Meal'} uit je planning halen`}
                       title="Uit je planning halen"
                       onClick={() => removeEntry(e.entry, v?.meal.name ?? 'Meal')}
                     >
                       <Trash2 size={18} aria-hidden="true" />
                     </button>
-                  </div>
+                    {v && (
+                      <button
+                        type="button"
+                        className="btn btn--primary today-entry__eat"
+                        onClick={() => eat({ view: v, portions: Number(e.entry.portions), fromFreezer: e.entry.from_freezer, planEntryId: e.entry.id })}
+                      >
+                        <Utensils size={18} aria-hidden="true" />
+                        Opgegeten
+                      </button>
+                    )}
+                  </>
                 )}
               </li>
             );

@@ -45,7 +45,7 @@ export function Onboarding() {
           <Logo size={48} />
           <div className="stack">
             <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Klaar om te beginnen</h1>
-            <p className="muted">Je app is nog leeg. Voeg je eerste meal toe met zijn ingrediënten en stappen, daarna kun je hem koken, plannen en invriezen.</p>
+            <p className="muted">Je app is nog leeg. Voeg je eerste meal toe met zijn ingrediënten, daarna kun je hem plannen, op je boodschappenlijst zetten en invriezen.</p>
           </div>
           <button type="button" className="btn btn--primary btn--block" onClick={() => finish('/meals/nieuw')}>
             <Plus size={18} aria-hidden="true" />

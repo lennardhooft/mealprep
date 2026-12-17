@@ -94,7 +94,7 @@ export function MealsScreen() {
         <EmptyState
           icon={<Utensils size={26} />}
           title="Nog geen meals"
-          text="Hier staan al je meals met kcal en eiwit per portie. Voeg je eerste meal toe met zijn ingrediënten en stappen."
+          text="Hier staan al je meals met kcal en eiwit per portie. Voeg je eerste meal toe met zijn ingrediënten."
         >
           <Link to="/meals/nieuw" className="btn btn--primary">
             <Plus size={18} aria-hidden="true" />
@@ -118,7 +118,7 @@ export function MealsScreen() {
               <Search size={20} aria-hidden="true" />
               <input className="input" type="search" placeholder="Zoek op naam of ingrediënt" value={q} onChange={(e) => set('q', e.target.value)} />
             </label>
-            <div className="chips" role="group" aria-label="Filters">
+            <div className="chips" role="group" aria-label="Filters" style={{ flexWrap: 'wrap' }}>
               <Chip pressed={onlyFav} onClick={() => set('fav', onlyFav ? null : '1')}>
                 Favoriet
               </Chip>
@@ -135,12 +135,12 @@ export function MealsScreen() {
               ))}
             </div>
             <div className="grid-2">
-              <SelectField label="Type" value={type} onChange={(v) => set('type', v)} empty="Alle types" options={optionsOf('type').map((v) => ({ value: v, label: v }))} />
+              <SelectField label="Type" value={type} onChange={(v) => set('type', v)} empty="Alle" options={optionsOf('type').map((v) => ({ value: v, label: v }))} />
               <SelectField
                 label="Eiwitbron"
                 value={protein}
                 onChange={(v) => set('eiwit', v)}
-                empty="Alle eiwitbronnen"
+                empty="Alle"
                 options={optionsOf('protein').map((v) => ({ value: v, label: v }))}
               />
             </div>
@@ -245,8 +245,9 @@ function MealRowContent({ m, goal }: { m: MealView; goal: ReturnType<typeof chec
         <GoalBadge result={goal} />
       </span>
       <span className="list-row__end">
-        <strong>{kcal(m.perPortion.kcal)}</strong>
-        <span className="small muted">kcal</span>
+        <span className="list-row__kcal">
+          <strong>{kcal(m.perPortion.kcal)}</strong> <span className="small muted">kcal</span>
+        </span>
         <span className="small">{num(m.perPortion.protein, 0)} g eiwit</span>
       </span>
     </>

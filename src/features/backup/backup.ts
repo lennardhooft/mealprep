@@ -85,7 +85,7 @@ export async function readBackup(file: File): Promise<Backup> {
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    throw new Error('Dit bestand is geen geldig JSON-bestand. Kies een back-up die je met "Exporteren naar JSON" maakte.');
+    throw new Error('Dit bestand is geen geldig JSON-bestand. Kies een back-up die je als JSON exporteerde.');
   }
   const b = parsed as Partial<Backup>;
   if (!b || b.app !== 'mealprep' || typeof b.data !== 'object' || b.data == null) {

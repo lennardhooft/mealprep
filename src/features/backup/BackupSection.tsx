@@ -95,14 +95,15 @@ export function BackupSection() {
         Bewaar af en toe een back-up op je toestel of in je cloud. Een JSON-bestand kun je hier terugzetten; het Excel-bestand is om te bekijken.
       </p>
       {!online && <Notice tone="warn">Je bent offline. Een back-up maken of terugzetten kan alleen met verbinding.</Notice>}
-      <div className="grid-2">
-        <button type="button" className="btn" onClick={exportJson} disabled={!!busy || !online}>
+      <p className="field__label">Exporteren</p>
+      <div className="grid-2" style={{ marginTop: 'calc(var(--s2) * -1)' }}>
+        <button type="button" className="btn" onClick={exportJson} disabled={!!busy || !online} aria-label="Exporteren naar JSON">
           <FileJson size={18} aria-hidden="true" />
-          {busy === 'json' ? 'Bezig…' : 'Exporteren naar JSON'}
+          {busy === 'json' ? 'Bezig…' : 'JSON'}
         </button>
-        <button type="button" className="btn" onClick={exportExcel} disabled={!!busy || !online}>
+        <button type="button" className="btn" onClick={exportExcel} disabled={!!busy || !online} aria-label="Exporteren naar Excel">
           <FileSpreadsheet size={18} aria-hidden="true" />
-          {busy === 'excel' ? 'Bezig…' : 'Exporteren naar Excel'}
+          {busy === 'excel' ? 'Bezig…' : 'Excel'}
         </button>
       </div>
       <button type="button" className="btn btn--ghost" onClick={() => input.current?.click()} disabled={!!busy || !online}>

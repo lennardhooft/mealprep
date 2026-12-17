@@ -413,14 +413,14 @@ function ListView({ list }: { list: ShoppingListRow }) {
           </div>
         </form>
       ) : (
-        <div className="row" style={{ flexWrap: 'wrap' }}>
+        <div className="grid-2">
           <button type="button" className="btn" onClick={() => setAdding(true)}>
             <Plus size={18} aria-hidden="true" />
-            Iets toevoegen
+            Product
           </button>
           <button type="button" className="btn" onClick={() => setAddMeals(true)}>
             <Plus size={18} aria-hidden="true" />
-            Meals toevoegen
+            Meals
           </button>
         </div>
       )}

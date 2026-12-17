@@ -341,7 +341,7 @@ export function MealEditor() {
                 const perG = l.amountG == null ? null : l.basis === 'batch' ? (portions > 0 ? l.amountG / portions : null) : l.amountG;
                 return (
                   <li key={l.key} className="edit-line card">
-                    <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap' }}>
                       <strong style={{ overflowWrap: 'anywhere' }}>{row?.name ?? 'Onbekend ingrediënt'}</strong>
                       <div className="row" style={{ gap: 0 }}>
                         <button type="button" className="icon-btn" aria-label={`${row?.name}: hoger`} onClick={() => setF({ ...f, lines: move(f.lines, i, -1) })} disabled={i === 0}>
@@ -371,7 +371,7 @@ export function MealEditor() {
                     </div>
                     <div className="grid-2">
                       <NumberField
-                        label={l.basis === 'batch' ? 'Hoeveelheid (batch)' : 'Hoeveelheid per portie'}
+                        label="Hoeveelheid"
                         unit="g"
                         value={l.amountG}
                         onChange={(amountG) => setLine(l.key, { amountG })}
@@ -388,62 +388,6 @@ export function MealEditor() {
             <button type="button" className="btn btn--block" onClick={() => setPicker({ mode: 'add' })}>
               <Plus size={18} aria-hidden="true" />
               Ingrediënt toevoegen
-            </button>
-          </section>
-
-          <section className="stack" aria-labelledby="stappen">
-            <h2 id="stappen" className="section-title">
-              Bereiding
-            </h2>
-            {f.steps.length === 0 && <p className="muted">Nog geen stappen. Stappen zijn optioneel, maar handig in de kookmodus.</p>}
-            <ol className="edit-lines">
-              {f.steps.map((s, i) => (
-                <li key={s.key} className="edit-line card">
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <strong>Stap {i + 1}</strong>
-                    <div className="row" style={{ gap: 0 }}>
-                      <button type="button" className="icon-btn" aria-label={`Stap ${i + 1} hoger`} onClick={() => setF({ ...f, steps: move(f.steps, i, -1) })} disabled={i === 0}>
-                        <ArrowUp size={20} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label={`Stap ${i + 1} lager`}
-                        onClick={() => setF({ ...f, steps: move(f.steps, i, 1) })}
-                        disabled={i === f.steps.length - 1}
-                      >
-                        <ArrowDown size={20} aria-hidden="true" />
-                      </button>
-                      <button type="button" className="icon-btn" aria-label={`Stap ${i + 1} weghalen`} onClick={() => setF({ ...f, steps: f.steps.filter((x) => x.key !== s.key) })}>
-                        <X size={20} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="field">
-                    <label className="sr-only" htmlFor={`stap-${s.key}`}>
-                      Tekst van stap {i + 1}
-                    </label>
-                    <textarea
-                      id={`stap-${s.key}`}
-                      className="textarea"
-                      value={s.text}
-                      onChange={(e) => setF({ ...f, steps: f.steps.map((x) => (x.key === s.key ? { ...x, text: e.target.value } : x)) })}
-                      placeholder="Wat doe je in deze stap?"
-                    />
-                  </div>
-                  <NumberField
-                    label="Timer (optioneel)"
-                    unit="min"
-                    value={s.timer}
-                    min={0.1}
-                    onChange={(timer) => setF({ ...f, steps: f.steps.map((x) => (x.key === s.key ? { ...x, timer } : x)) })}
-                  />
-                </li>
-              ))}
-            </ol>
-            <button type="button" className="btn btn--block" onClick={() => setF({ ...f, steps: [...f.steps, { key: uid(), text: '', timer: null }] })}>
-              <Plus size={18} aria-hidden="true" />
-              Stap toevoegen
             </button>
           </section>
 

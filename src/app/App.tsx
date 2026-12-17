@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
 import { BasicsProvider, SessionProvider, useBasics, useSession } from './AppData';
 import { StoreProvider } from './Store';
 import { TabBar, useNavMemory } from './nav';
@@ -19,7 +19,6 @@ import { configError } from '../lib/supabase';
 
 // Schermen die je niet bij elke start nodig hebt, laden pas als je ze opent.
 const MealEditor = lazy(() => import('../features/meals/MealEditor').then((m) => ({ default: m.MealEditor })));
-const CookMode = lazy(() => import('../features/meals/CookMode').then((m) => ({ default: m.CookMode })));
 const Compare = lazy(() => import('../features/meals/Compare').then((m) => ({ default: m.Compare })));
 const IngredientsScreen = lazy(() => import('../features/ingredienten/IngredientsScreen').then((m) => ({ default: m.IngredientsScreen })));
 const InzichtenScreen = lazy(() => import('../features/inzichten/InzichtenScreen').then((m) => ({ default: m.InzichtenScreen })));
@@ -38,7 +37,6 @@ const router = createBrowserRouter(
         { path: '/meals/vergelijk', element: <Compare /> },
         { path: '/meals/:id', element: <MealCard /> },
         { path: '/meals/:id/bewerken', element: <MealEditor /> },
-        { path: '/meals/:id/koken', element: <CookMode /> },
         { path: '/ingredienten', element: <IngredientsScreen /> },
         { path: '/week', element: <WeekScreen /> },
         { path: '/boodschappen', element: <BoodschappenScreen /> },
@@ -103,17 +101,15 @@ function Onboarded({ children }: { children: React.ReactNode }) {
 }
 
 function Shell() {
-  const loc = useLocation();
   useNavMemory();
-  const cooking = /\/koken$/.test(loc.pathname);
   return (
-    <div className={`shell${cooking ? ' is-cooking' : ''}`}>
+    <div className="shell">
       <OfflineBar />
       <UpdatePrompt />
       <Suspense fallback={<Loading />}>
         <Outlet />
       </Suspense>
-      {!cooking && <Tabs />}
+      <Tabs />
     </div>
   );
 }

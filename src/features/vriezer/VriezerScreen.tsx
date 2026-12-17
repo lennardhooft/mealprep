@@ -116,7 +116,7 @@ export function VriezerScreen() {
               );
               return (
                 <li key={g.view.meal.id}>
-                  <div className="list-row" style={{ alignItems: 'flex-start' }}>
+                  <div className="list-row freezer-row">
                     <button
                       type="button"
                       className="freezer-toggle"
