@@ -2,25 +2,25 @@
    Pas het palet hier aan, de rest van de app volgt. */
 
 :root {
-  /* Licht */
-  --bg: #f5f7fb;
-  --surface: #ffffff;
-  --text: #131a2e;
-  --muted: #56607a;
-  --line: #dde3ee;
-  --primary: #2f5bea; /* kobalt: acties en de actieve tab */
+  /* Licht: warm gebroken wit met diep bladgroen, in de rustige stijl van Gainly */
+  --bg: #f2f1eb;
+  --surface: #fbfbf8;
+  --text: #161a15;
+  --muted: #5b6358;
+  --line: #dad9d0;
+  --primary: #2d6a4a; /* bladgroen: acties en de actieve tab */
   --on-primary: #ffffff;
-  --primary-soft: #e6ecfd; /* vlak achter de actieve tab, geselecteerde chips */
-  --accent: #ff6b4a; /* tomaat: spaarzaam, voor wat aandacht vraagt */
-  --on-accent: #131a2e; /* donkere tekst op tomaat, nooit wit */
-  --accent-soft: #ffe7e1;
-  --ok: #1f7a4d; /* doel gehaald: altijd samen met tekst of een icoon */
-  --ok-soft: #e3f3ea;
-  --danger: #c2341b;
-  --danger-soft: #fde8e3;
-  --focus: #2f5bea;
-  --scrim: rgb(19 26 46 / 0.45);
-  --shadow: 0 1px 2px rgb(19 26 46 / 0.06), 0 4px 16px rgb(19 26 46 / 0.06);
+  --primary-soft: #e1ece3; /* vlak achter de actieve tab, geselecteerde chips */
+  --accent: #d27448; /* terracotta: spaarzaam, voor wat aandacht vraagt */
+  --on-accent: #161a15; /* donkere tekst op terracotta, nooit wit */
+  --accent-soft: #f7e4d9;
+  --ok: #326b35; /* doel gehaald: altijd samen met tekst of een icoon */
+  --ok-soft: #e2efdf;
+  --danger: #a23b30;
+  --danger-soft: #f6e1dc;
+  --focus: #2d6a4a;
+  --scrim: rgb(22 26 21 / 0.45);
+  --shadow: 0 1px 2px rgb(22 26 21 / 0.05), 0 4px 16px rgb(22 26 21 / 0.06);
 
   /* Letters */
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -67,22 +67,22 @@
 /* Donker: volgt het toestel, tenzij je in Instellingen licht kiest. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0e1220;
-    --surface: #181e30;
-    --text: #eef1f8;
-    --muted: #a3adc5;
-    --line: #2a3350;
-    --primary: #7c9bff;
-    --on-primary: #0e1220;
-    --primary-soft: #222c4d;
-    --accent: #ff8467;
-    --on-accent: #131a2e;
-    --accent-soft: #3a2420;
-    --ok: #6fd3a0;
-    --ok-soft: #173326;
-    --danger: #ff8b78;
+    --bg: #131512;
+    --surface: #1c1f1a;
+    --text: #eceee6;
+    --muted: #a3a99d;
+    --line: #30352d;
+    --primary: #9dcb86;
+    --on-primary: #11170f;
+    --primary-soft: #253323;
+    --accent: #e59a72;
+    --on-accent: #131512;
+    --accent-soft: #3a2a21;
+    --ok: #a9c48f;
+    --ok-soft: #22301c;
+    --danger: #e08c7c;
     --danger-soft: #3a2420;
-    --focus: #7c9bff;
+    --focus: #9dcb86;
     --scrim: rgb(0 0 0 / 0.6);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
     color-scheme: dark;
@@ -90,22 +90,22 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0e1220;
-  --surface: #181e30;
-  --text: #eef1f8;
-  --muted: #a3adc5;
-  --line: #2a3350;
-  --primary: #7c9bff;
-  --on-primary: #0e1220;
-  --primary-soft: #222c4d;
-  --accent: #ff8467;
-  --on-accent: #131a2e;
-  --accent-soft: #3a2420;
-  --ok: #6fd3a0;
-  --ok-soft: #173326;
-  --danger: #ff8b78;
+  --bg: #131512;
+  --surface: #1c1f1a;
+  --text: #eceee6;
+  --muted: #a3a99d;
+  --line: #30352d;
+  --primary: #9dcb86;
+  --on-primary: #11170f;
+  --primary-soft: #253323;
+  --accent: #e59a72;
+  --on-accent: #131512;
+  --accent-soft: #3a2a21;
+  --ok: #a9c48f;
+  --ok-soft: #22301c;
+  --danger: #e08c7c;
   --danger-soft: #3a2420;
-  --focus: #7c9bff;
+  --focus: #9dcb86;
   --scrim: rgb(0 0 0 / 0.6);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
   color-scheme: dark;

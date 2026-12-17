@@ -182,7 +182,7 @@ a {
   transition: background-color var(--dur) var(--ease);
 }
 
-/* Actieve tab: gevuld vlak + kobalt + vettere tekst (niet alleen een andere kleur) */
+/* Actieve tab: gevuld vlak + groen + vettere tekst (niet alleen een andere kleur) */
 .tab[aria-current='page'] {
   color: var(--primary);
   font-weight: 700;
