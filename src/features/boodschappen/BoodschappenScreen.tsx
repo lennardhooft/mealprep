@@ -273,6 +273,15 @@ function ListView({ list }: { list: ShoppingListRow }) {
     try {
       await db.deleteShoppingItem(item.id);
       patch((d) => ({ ...d, items: d.items.filter((i) => i.id !== item.id) }));
+      toast(`${item.name} van je lijst gehaald`, {
+        action: {
+          label: 'Maak ongedaan',
+          onClick: async () => {
+            await db.restoreShoppingItem(item);
+            await refresh();
+          },
+        },
+      });
     } catch (e) {
       toast((e as Error).message);
     }
@@ -350,15 +359,14 @@ function ListView({ list }: { list: ShoppingListRow }) {
                   <span className="shop-item__name">{i.name}</span>
                   {amount(i)}
                 </label>
-                {i.manual ? (
-                  <button type="button" className="icon-btn" aria-label={`${i.name} verwijderen`} onClick={() => removeItem(i)}>
-                    <X size={18} aria-hidden="true" />
-                  </button>
-                ) : (
+                {!i.manual && (
                   <button type="button" className="btn btn--ghost shop-item__have" onClick={() => setItem(i, { in_house: true, checked: false })}>
                     Heb ik al
                   </button>
                 )}
+                <button type="button" className="icon-btn" aria-label={`${i.name} van je lijst halen`} title="Van je lijst halen" onClick={() => removeItem(i)}>
+                  <X size={18} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>

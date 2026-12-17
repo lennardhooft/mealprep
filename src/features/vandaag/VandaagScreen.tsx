@@ -4,7 +4,7 @@ import { Check, Plus, ShoppingBasket, Snowflake, Sun, Trash2, Undo2, Utensils } 
 import { Screen } from '../../app/nav';
 import { useBasics } from '../../app/AppData';
 import { useStore, type MealView } from '../../app/Store';
-import { useEat, useUndoEaten } from '../../app/actions';
+import { useEat, useRemovePlanEntry, useUndoEaten } from '../../app/actions';
 import { buildDay, MOMENTS } from '../../app/derive';
 import { GoalBadge } from '../../components/kit';
 import { EmptyState, Notice } from '../../components/ui';
@@ -23,6 +23,7 @@ export function VandaagScreen() {
   const { dayGoal, goalFor } = useBasics();
   const eat = useEat();
   const undoEaten = useUndoEaten();
+  const removeEntry = useRemovePlanEntry();
   const toast = useToast();
   const shortage = useFreezerShortage();
   const toBuy = useShoppingBadge();
@@ -175,16 +176,27 @@ export function VandaagScreen() {
                     Ongedaan
                   </button>
                 ) : (
-                  v && (
+                  <div className="row today-entry__actions">
+                    {v && (
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        onClick={() => eat({ view: v, portions: Number(e.entry.portions), fromFreezer: e.entry.from_freezer, planEntryId: e.entry.id })}
+                      >
+                        <Utensils size={18} aria-hidden="true" />
+                        Opgegeten
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className="btn btn--primary"
-                      onClick={() => eat({ view: v, portions: Number(e.entry.portions), fromFreezer: e.entry.from_freezer, planEntryId: e.entry.id })}
+                      className="icon-btn"
+                      aria-label={`${v?.meal.name ?? 'Meal'} uit je planning halen`}
+                      title="Uit je planning halen"
+                      onClick={() => removeEntry(e.entry, v?.meal.name ?? 'Meal')}
                     >
-                      <Utensils size={18} aria-hidden="true" />
-                      Opgegeten
+                      <Trash2 size={18} aria-hidden="true" />
                     </button>
-                  )
+                  </div>
                 )}
               </li>
             );

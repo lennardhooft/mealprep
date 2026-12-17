@@ -1496,3 +1496,21 @@ a {
   border: 0;
   background: none;
 }
+
+/* Verwijderknoppen naast een rij */
+.day__entry-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s1, 4px);
+}
+
+.day__entry-row .day__entry {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-entry__actions {
+  flex-wrap: nowrap;
+  gap: var(--s2);
+  align-items: center;
+}

@@ -396,6 +396,12 @@ export async function addManualItem(listId: string, name: string, department: st
   );
 }
 
+/** Een verwijderd ding terugzetten (Maak ongedaan), met dezelfde id. */
+export async function restoreShoppingItem(i: ShoppingItemRow) {
+  const { user_id: _u, ...row } = i;
+  await run(supabase.from('shopping_items').insert(row), 'Terugzetten');
+}
+
 export async function deleteShoppingItem(id: string) {
   await run(supabase.from('shopping_items').delete().eq('id', id), 'Verwijderen');
 }

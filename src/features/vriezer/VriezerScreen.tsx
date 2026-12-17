@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Pencil, Plus, Snowflake, Trash2, Utensils } from 'lucide-react';
 import { Screen } from '../../app/nav';
 import { useStore, type MealView } from '../../app/Store';
-import { useEat } from '../../app/actions';
+import { useEat, useRemoveFreezerBatch } from '../../app/actions';
 import { SelectField, Sheet } from '../../components/kit';
 import { EmptyState, Notice, NumberField } from '../../components/ui';
 import { useToast } from '../../components/toast';
@@ -28,6 +28,7 @@ export function StatusBadge({ status }: { status: FreezerStatus }) {
 export function VriezerScreen() {
   const { data, mealById, today } = useStore();
   const eat = useEat();
+  const removeBatch = useRemoveFreezerBatch();
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState<string | null>(null);
   const [pickMeal, setPickMeal] = useState(false);
@@ -173,6 +174,17 @@ export function VriezerScreen() {
                               <Pencil size={16} aria-hidden="true" />
                               Aanpassen
                             </button>
+                            {b.left > 0 && (
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                aria-label={`${g.view.meal.name} van ${date(b.frozen_on)} uit de vriezer halen`}
+                                title="Uit de vriezer halen"
+                                onClick={() => removeBatch(b, g.view.meal.name)}
+                              >
+                                <Trash2 size={18} aria-hidden="true" />
+                              </button>
+                            )}
                           </li>
                         ))}
                       <li className="batch">

@@ -5,6 +5,7 @@ import { useToast } from '../components/toast';
 import { scaleMacros, todayISO } from '../lib/calc';
 import * as db from '../lib/db';
 import { isLocalLog, isNetworkError, opIdOfLocalLog } from '../lib/offline';
+import type { FreezerBatchRow, PlanEntryRow } from '../lib/database.types';
 
 /** "Niet meer als gegeten tellen": in de database, of uit de wachtrij als het nog niet verstuurd is. */
 export function useUndoEaten() {
@@ -86,5 +87,65 @@ export function useEat() {
       }
     },
     [refresh, enqueue, undo, toast],
+  );
+}
+
+/** Een geplande meal uit je planning halen (Vandaag en Week), met "Maak ongedaan". */
+export function useRemovePlanEntry() {
+  const { refresh } = useStore();
+  const toast = useToast();
+  return useCallback(
+    async (e: PlanEntryRow, name: string) => {
+      try {
+        await db.deletePlanEntry(e.id);
+        await refresh();
+        toast(`${name} uit je planning gehaald`, {
+          action: {
+            label: 'Maak ongedaan',
+            onClick: async () => {
+              await db.addPlanEntries([{ day: e.day, moment: e.moment, meal_id: e.meal_id, portions: Number(e.portions), from_freezer: e.from_freezer }]);
+              await refresh();
+            },
+          },
+        });
+      } catch (err) {
+        toast((err as Error).message);
+      }
+    },
+    [refresh, toast],
+  );
+}
+
+/**
+ * Een batch uit de vriezer halen, met "Maak ongedaan".
+ * Nog niets van gegeten of weggegooid: de batch verdwijnt helemaal (bv. per vergissing ingevoerd).
+ * Wel al van gegeten: wat er nog ligt, telt als weggegooid. Zo blijft je geschiedenis kloppen.
+ */
+export function useRemoveFreezerBatch() {
+  const { refresh } = useStore();
+  const toast = useToast();
+  return useCallback(
+    async (b: FreezerBatchRow, name: string) => {
+      const untouched = Number(b.eaten) === 0 && Number(b.discarded) === 0;
+      const left = Number(b.count) - Number(b.eaten) - Number(b.discarded);
+      try {
+        if (untouched) await db.deleteFreezerBatch(b.id);
+        else await db.updateFreezerBatch(b.id, { discarded: Number(b.count) - Number(b.eaten) });
+        await refresh();
+        toast(`${name}: ${left} ${left === 1 ? 'portie' : 'porties'} uit de vriezer gehaald`, {
+          action: {
+            label: 'Maak ongedaan',
+            onClick: async () => {
+              if (untouched) await db.addFreezerBatch(b.meal_id, b.frozen_on, Number(b.count), b.note);
+              else await db.updateFreezerBatch(b.id, { discarded: Number(b.discarded) });
+              await refresh();
+            },
+          },
+        });
+      } catch (err) {
+        toast((err as Error).message);
+      }
+    },
+    [refresh, toast],
   );
 }
