@@ -4,7 +4,7 @@
 // 800,3 kcal haalt dus een maximum van 800.
 
 export type Basis = 'batch' | 'portion';
-export type MealKind = 'hoofdmaaltijd' | 'ontbijt' | 'snack';
+export type MealKind = 'ontbijt' | 'lunch' | 'avondeten' | 'snack';
 
 export interface Macros {
   kcal: number;

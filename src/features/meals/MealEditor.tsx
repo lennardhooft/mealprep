@@ -9,7 +9,7 @@ import { EmptyState, Notice, NumberField, TextField } from '../../components/ui'
 import { useToast } from '../../components/toast';
 import { IngredientSheet } from '../ingredienten/IngredientSheet';
 import { checkGoal, fillToTarget, macrosPerPortion, type Basis, type RecipeLine } from '../../lib/calc';
-import { kcal, KIND_LABEL, num, weight } from '../../lib/format';
+import { kcal, KIND_LABEL, KINDS, num, weight } from '../../lib/format';
 import * as db from '../../lib/db';
 import type { IngredientRow, MealKind } from '../../lib/database.types';
 
@@ -32,10 +32,9 @@ type Form = {
 };
 
 const uid = () => Math.random().toString(36).slice(2);
-const KINDS: MealKind[] = ['hoofdmaaltijd', 'ontbijt', 'snack'];
 
 function blank(): Form {
-  return { name: '', kind: 'hoofdmaaltijd', type: null, protein_source: null, flavor: '', portions: null, shelf: null, score: null, favorite: false, notes: '', archived: false, lines: [], steps: [] };
+  return { name: '', kind: 'avondeten', type: null, protein_source: null, flavor: '', portions: null, shelf: null, score: null, favorite: false, notes: '', archived: false, lines: [], steps: [] };
 }
 
 export function MealEditor() {

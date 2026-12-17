@@ -98,7 +98,21 @@ export async function readBackup(file: File): Promise<Backup> {
     if (v != null && !Array.isArray(v)) throw new Error(`De back-up is beschadigd (${TABLE_LABEL[t]}).`);
     data[t] = ((v as Row[]) ?? []).filter((r) => r && typeof r === 'object');
   }
-  return { app: 'mealprep', version: 1, exported_at: String(b.exported_at ?? ''), data };
+  return { app: 'mealprep', version: 1, exported_at: String(b.exported_at ?? ''), data: upgradeKinds(data) };
+}
+
+/**
+ * Oudere back-ups kennen nog de soort "hoofdmaaltijd". Die heet nu "avondeten",
+ * en het doel voor een hoofdmaaltijd geldt voortaan voor lunch én avondeten.
+ */
+export function upgradeKinds(data: Record<BackupTable, Row[]>): Record<BackupTable, Row[]> {
+  const meals = data.meals.map((m) => (m.kind === 'hoofdmaaltijd' ? { ...m, kind: 'avondeten' } : m));
+  const goals: Row[] = [];
+  for (const g of data.portion_goals) {
+    if (g.kind !== 'hoofdmaaltijd') goals.push(g);
+    else for (const kind of ['lunch', 'avondeten']) if (!data.portion_goals.some((x) => x.kind === kind)) goals.push({ ...g, kind });
+  }
+  return { ...data, meals, portion_goals: goals };
 }
 
 /** Terugzetten in één transactie (databasefunctie restore_backup). */

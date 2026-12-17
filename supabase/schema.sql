@@ -48,7 +48,7 @@ comment on table mealprep.settings is 'Dagdoel, thema en of de eerste start door
 -- Doel per soort maaltijd (per portie).
 create table if not exists mealprep.portion_goals (
   user_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind         text not null check (kind in ('hoofdmaaltijd', 'ontbijt', 'snack')),
+  kind         text not null check (kind in ('ontbijt', 'lunch', 'avondeten', 'snack')),
   max_kcal     numeric check (max_kcal is null or max_kcal >= 0),
   min_protein  numeric check (min_protein is null or min_protein >= 0),
   created_at   timestamptz not null default now(),
@@ -98,7 +98,7 @@ create table if not exists mealprep.meals (
   type                text,
   protein_source      text,
   flavor              text,
-  kind                text not null default 'hoofdmaaltijd' check (kind in ('hoofdmaaltijd', 'ontbijt', 'snack')),
+  kind                text not null default 'avondeten' check (kind in ('ontbijt', 'lunch', 'avondeten', 'snack')),
   portions_per_batch  numeric not null check (portions_per_batch > 0),
   shelf_life_months   integer check (shelf_life_months is null or shelf_life_months >= 0),
   score               smallint check (score is null or score between 1 and 5),
@@ -319,7 +319,7 @@ begin
   if uid is null then raise exception 'Niet ingelogd'; end if;
   insert into mealprep.settings (user_id) values (uid) on conflict (user_id) do nothing;
   insert into mealprep.portion_goals (user_id, kind)
-    select uid, k from unnest(array['hoofdmaaltijd','ontbijt','snack']) as k
+    select uid, k from unnest(array['ontbijt','lunch','avondeten','snack']) as k
     on conflict (user_id, kind) do nothing;
   if not exists (select 1 from mealprep.options where user_id = uid and list = 'type') then
     insert into mealprep.options (user_id, list, value, position)
@@ -350,7 +350,7 @@ begin
     insert into mealprep.meals (user_id, name, type, protein_source, flavor, kind, portions_per_batch,
                                 shelf_life_months, score, favorite, notes, archived)
     values (uid, btrim(p_meal->>'name'), nullif(p_meal->>'type', ''), nullif(p_meal->>'protein_source', ''),
-            nullif(p_meal->>'flavor', ''), coalesce(nullif(p_meal->>'kind', ''), 'hoofdmaaltijd'),
+            nullif(p_meal->>'flavor', ''), coalesce(nullif(p_meal->>'kind', ''), 'avondeten'),
             (p_meal->>'portions_per_batch')::numeric, nullif(p_meal->>'shelf_life_months', '')::integer,
             nullif(p_meal->>'score', '')::smallint, coalesce((p_meal->>'favorite')::boolean, false),
             nullif(p_meal->>'notes', ''), coalesce((p_meal->>'archived')::boolean, false))
@@ -359,7 +359,7 @@ begin
     update mealprep.meals set
       name = btrim(p_meal->>'name'), type = nullif(p_meal->>'type', ''),
       protein_source = nullif(p_meal->>'protein_source', ''), flavor = nullif(p_meal->>'flavor', ''),
-      kind = coalesce(nullif(p_meal->>'kind', ''), 'hoofdmaaltijd'),
+      kind = coalesce(nullif(p_meal->>'kind', ''), 'avondeten'),
       portions_per_batch = (p_meal->>'portions_per_batch')::numeric,
       shelf_life_months = nullif(p_meal->>'shelf_life_months', '')::integer,
       score = nullif(p_meal->>'score', '')::smallint, favorite = coalesce((p_meal->>'favorite')::boolean, false),
@@ -527,3 +527,26 @@ $$;
 
 revoke all on function mealprep.restore_backup(jsonb) from public, anon;
 grant execute on function mealprep.restore_backup(jsonb) to authenticated;
+
+
+-- ---------------------------------------------------------------------------
+-- Migratie (december 2026): soorten maaltijd = de momenten van je dag.
+-- "hoofdmaaltijd" wordt "avondeten"; het doel van een hoofdmaaltijd geldt voor lunch én avondeten.
+-- Veilig om opnieuw uit te voeren.
+-- ---------------------------------------------------------------------------
+alter table mealprep.meals drop constraint if exists meals_kind_check;
+alter table mealprep.portion_goals drop constraint if exists portion_goals_kind_check;
+
+update mealprep.meals set kind = 'avondeten' where kind = 'hoofdmaaltijd';
+
+insert into mealprep.portion_goals (user_id, kind, max_kcal, min_protein)
+  select g.user_id, k.kind, g.max_kcal, g.min_protein
+    from mealprep.portion_goals g
+    cross join (values ('lunch'), ('avondeten')) as k(kind)
+   where g.kind = 'hoofdmaaltijd'
+  on conflict (user_id, kind) do nothing;
+delete from mealprep.portion_goals where kind = 'hoofdmaaltijd';
+
+alter table mealprep.meals alter column kind set default 'avondeten';
+alter table mealprep.meals add constraint meals_kind_check check (kind in ('ontbijt', 'lunch', 'avondeten', 'snack'));
+alter table mealprep.portion_goals add constraint portion_goals_kind_check check (kind in ('ontbijt', 'lunch', 'avondeten', 'snack'));

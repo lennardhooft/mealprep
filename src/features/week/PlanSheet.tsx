@@ -40,7 +40,7 @@ export function PlanSheet({
   useEffect(() => {
     if (!open) return;
     setMealId(initialMeal ?? null);
-    setMoment(initialMoment ?? (initialMeal && mealById.get(initialMeal)?.meal.kind === 'ontbijt' ? 'ontbijt' : initialMeal && mealById.get(initialMeal)?.meal.kind === 'snack' ? 'snack' : 'avondeten'));
+    setMoment(initialMoment ?? (initialMeal ? mealById.get(initialMeal)?.meal.kind : undefined) ?? 'avondeten');
     setPortions(1);
     setWeek(mondayOf(day));
     setDays([day]);

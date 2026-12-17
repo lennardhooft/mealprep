@@ -7,6 +7,7 @@ import { Notice } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { date, time } from '../../lib/format';
 import { BACKUP_TABLES, download, fetchAll, fileName, readBackup, restore, TABLE_LABEL, type Backup } from './backup';
+import type { MealKind } from '../../lib/database.types';
 
 /** De tabellen die je in het voorbeeld te zien krijgt (de rest is techniek). */
 const SHOWN = ['meals', 'ingredients', 'freezer_batches', 'plan_entries', 'eaten_log', 'shopping_lists'] as const;
@@ -40,7 +41,7 @@ export function BackupSection() {
     try {
       const b = await fetchAll();
       const { backupToXlsx } = await import('./excel');
-      download(fileName('xlsx'), backupToXlsx(b, (k) => goalFor(k as 'hoofdmaaltijd')));
+      download(fileName('xlsx'), backupToXlsx(b, (k) => goalFor(k as MealKind)));
       toast('Excel-bestand gedownload');
     } catch (e) {
       setError((e as Error).message);

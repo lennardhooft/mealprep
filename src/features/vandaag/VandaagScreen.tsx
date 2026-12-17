@@ -38,7 +38,7 @@ export function VandaagScreen() {
   const suggestions = useMemo(() => {
     const plannedToday = new Set(day.entries.map((e) => e.entry.meal_id));
     const choices = meals
-      .filter((m) => m.inFreezer > 0 && m.meal.kind === 'hoofdmaaltijd' && !plannedToday.has(m.meal.id))
+      .filter((m) => m.inFreezer > 0 && (m.meal.kind === 'lunch' || m.meal.kind === 'avondeten') && !plannedToday.has(m.meal.id))
       .map((m) => {
         const oldest = data.batches
           .filter((b) => b.meal_id === m.meal.id && b.count - b.eaten - b.discarded > 0)

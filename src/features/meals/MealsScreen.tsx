@@ -7,7 +7,7 @@ import { useStore, type MealView } from '../../app/Store';
 import { Chip, GoalBadge, SelectField } from '../../components/kit';
 import { EmptyState } from '../../components/ui';
 import { checkGoal } from '../../lib/calc';
-import { date, kcal, KIND_LABEL, num } from '../../lib/format';
+import { date, kcal, KIND_LABEL, KINDS, num } from '../../lib/format';
 import type { MealKind } from '../../lib/database.types';
 
 type SortKey = 'naam' | 'kcal' | 'eiwit' | 'score' | 'gegeten';
@@ -128,7 +128,7 @@ export function MealsScreen() {
               <Chip pressed={onlyGoal} onClick={() => set('doel', onlyGoal ? null : '1')}>
                 Doel gehaald
               </Chip>
-              {(['hoofdmaaltijd', 'ontbijt', 'snack'] as MealKind[]).map((k) => (
+              {KINDS.map((k) => (
                 <Chip key={k} pressed={kind === k} onClick={() => set('soort', kind === k ? null : k)}>
                   {KIND_LABEL[k]}
                 </Chip>

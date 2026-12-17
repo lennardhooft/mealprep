@@ -10,7 +10,7 @@ type Table<Row, Required extends keyof Row = never> = {
   Relationships: [];
 };
 
-export type MealKind = 'hoofdmaaltijd' | 'ontbijt' | 'snack';
+export type MealKind = 'ontbijt' | 'lunch' | 'avondeten' | 'snack';
 export type Moment = 'ontbijt' | 'lunch' | 'avondeten' | 'snack';
 export type Theme = 'system' | 'light' | 'dark';
 export type OptionList = 'type' | 'protein' | 'department';

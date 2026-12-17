@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { NumberField } from '../../components/ui';
-import { KIND_LABEL } from '../../lib/format';
+import { KIND_LABEL, KINDS } from '../../lib/format';
 import type { GoalsInput } from '../../lib/db';
 import type { MealKind, PortionGoalRow, SettingsRow } from '../../lib/database.types';
-
-const KINDS: MealKind[] = ['hoofdmaaltijd', 'ontbijt', 'snack'];
 
 export function goalsFrom(settings: SettingsRow, goals: PortionGoalRow[]): GoalsInput {
   const k = (kind: MealKind) => {
@@ -13,7 +11,7 @@ export function goalsFrom(settings: SettingsRow, goals: PortionGoalRow[]): Goals
   };
   return {
     day: { maxKcal: settings.day_max_kcal, minProtein: settings.day_min_protein },
-    kinds: { hoofdmaaltijd: k('hoofdmaaltijd'), ontbijt: k('ontbijt'), snack: k('snack') },
+    kinds: { ontbijt: k('ontbijt'), lunch: k('lunch'), avondeten: k('avondeten'), snack: k('snack') },
   };
 }
 

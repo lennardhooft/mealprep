@@ -58,5 +58,8 @@ export function time(d: Date | number): string {
   return new Intl.DateTimeFormat('nl-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
-export const KIND_LABEL = { hoofdmaaltijd: 'Hoofdmaaltijd', ontbijt: 'Ontbijt', snack: 'Snack' } as const;
+export const KIND_LABEL = { ontbijt: 'Ontbijt', lunch: 'Lunch', avondeten: 'Avondeten', snack: 'Snack' } as const;
+
+/** Soorten maaltijd, in de volgorde van een dag. Gelijk aan de momenten in je week. */
+export const KINDS = ['ontbijt', 'lunch', 'avondeten', 'snack'] as const;
 export const MOMENT_LABEL = { ontbijt: 'Ontbijt', lunch: 'Lunch', avondeten: 'Avondeten', snack: 'Snack' } as const;

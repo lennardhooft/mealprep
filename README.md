@@ -102,7 +102,7 @@ Heet je repository anders dan `mealprep`? Pas dan in `vite.config.ts` de regel `
 ## 6. Inloggen, doelen instellen en je eerste meal
 
 1. Open de app en log in met je e-mailadres en wachtwoord. Je blijft ingelogd op dat toestel.
-2. Bij de eerste start vraagt de app je doelen: een **dagdoel** (max. kcal, min. eiwit) en een doel per soort maaltijd (hoofdmaaltijd, ontbijt, snack). Je mag velden leeg laten en alles later aanpassen in **Instellingen** (tandwiel rechtsboven).
+2. Bij de eerste start vraagt de app je doelen: een **dagdoel** (max. kcal, min. eiwit) en een doel per soort maaltijd (ontbijt, lunch, avondeten, snack). Je mag velden leeg laten en alles later aanpassen in **Instellingen** (tandwiel rechtsboven).
 3. Tik op **Je eerste meal toevoegen**. Geef hem een naam en het aantal porties per batch.
 4. Voeg ingrediënten toe. Typ een naam: bestaat het ingrediënt nog niet, tik dan op **Nieuw: … aanmaken** en vul de voedingswaarden per 100 g in (staan op het etiket).
 5. Kies per ingrediënt **Hele batch** (wordt verdeeld over de porties) of **Per portie** (zoals één wrap per portie).
