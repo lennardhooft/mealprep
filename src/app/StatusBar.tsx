@@ -29,6 +29,7 @@ export function UpdatePrompt() {
     import('virtual:pwa-register').then(({ registerSW }) => {
       if (cancelled) return;
       const fn = registerSW({
+        immediate: true,
         onNeedRefresh: () => setUpdate(() => fn),
         onRegisteredSW: (_url, reg) => {
           // Af en toe kijken of er een nieuwe versie is (bv. als de app lang openstaat).
